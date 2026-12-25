@@ -41,10 +41,10 @@ struct EditorView: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
             Spacer(minLength: 12)
-            Button { actions.save() } label: { Label("Simpan", systemImage: "square.and.arrow.down") }
-                .buttonStyle(BarButton(fill: .white.opacity(0.14), text: .white)).help("Simpan sebagai hasil baru (⌘S)")
-            Button { actions.copy() } label: { Label(model.justCopied ? "Tersalin" : "Salin", systemImage: model.justCopied ? "checkmark" : "doc.on.doc") }
-                .buttonStyle(BarButton(fill: .white, text: .black)).help("Salin gambar jadi (⌘C)").padding(.leading, 6)
+            Button { actions.save() } label: { Label(L("Simpan"), systemImage: "square.and.arrow.down") }
+                .buttonStyle(BarButton(fill: .white.opacity(0.14), text: .white)).help(L("Simpan sebagai hasil baru (⌘S)"))
+            Button { actions.copy() } label: { Label(model.justCopied ? L("Tersalin") : L("Salin"), systemImage: model.justCopied ? "checkmark" : "doc.on.doc") }
+                .buttonStyle(BarButton(fill: .white, text: .black)).help(L("Salin gambar jadi (⌘C)")).padding(.leading, 6)
         }
         .padding(.horizontal, 12)
         .frame(height: Self.topBarHeight)
@@ -55,9 +55,10 @@ struct EditorView: View {
         @Bindable var model = model
         return HStack(spacing: 12) {
             if model.hasColor {
-                Label("Warna", systemImage: "paintpalette").foregroundStyle(.white.opacity(0.7))
+                Label(L("Warna"), systemImage: "paintpalette").foregroundStyle(.white.opacity(0.7))
                 HStack(spacing: 8) {
-                    ForEach(EditorModel.swatches, id: \.0) { color, name in
+                    ForEach(EditorModel.swatches, id: \.0) { color, label in
+                        let name = L(stored: label)
                         Button { model.color = color } label: {
                             Circle().fill(Color(cgColor: color.cg())).frame(width: 22, height: 22)
                                 .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1))
@@ -72,21 +73,21 @@ struct EditorView: View {
                 separator
             }
             if model.hasWidth {
-                Label("Tebal", systemImage: "lineweight").foregroundStyle(.white.opacity(0.7))
+                Label(L("Tebal"), systemImage: "lineweight").foregroundStyle(.white.opacity(0.7))
                 Slider(value: $model.width, in: 1...10) { editing in if !editing { model.commit() } }
-                    .controlSize(.small).tint(Color(nsColor: Theme.accent)).frame(width: 120).accessibilityLabel("Tebal")
+                    .controlSize(.small).tint(Color(nsColor: Theme.accent)).frame(width: 120).accessibilityLabel(L("Tebal"))
                 separator
             }
             if model.document.crop != nil {
-                Button { model.clearCrop() } label: { Label("Hapus Potongan", systemImage: "xmark.square") }
+                Button { model.clearCrop() } label: { Label(L("Hapus Potongan"), systemImage: "xmark.square") }
                 separator
             }
             if model.selected != nil {
-                Button { model.deleteSelected() } label: { Label("Hapus", systemImage: "trash") }.help("Hapus objek (⌫)")
+                Button { model.deleteSelected() } label: { Label(L("Hapus"), systemImage: "trash") }.help(L("Hapus objek (⌫)"))
                 separator
             }
-            Button { model.undo() } label: { Label("Urungkan", systemImage: "arrow.uturn.backward") }.disabled(!model.history.canUndo).help("⌘Z")
-            Button { model.redo() } label: { Label("Ulangi", systemImage: "arrow.uturn.forward") }.disabled(!model.history.canRedo).help("⇧⌘Z")
+            Button { model.undo() } label: { Label(L("Urungkan"), systemImage: "arrow.uturn.backward") }.disabled(!model.history.canUndo).help("⌘Z")
+            Button { model.redo() } label: { Label(L("Ulangi"), systemImage: "arrow.uturn.forward") }.disabled(!model.history.canRedo).help("⇧⌘Z")
         }
         .labelStyle(BarLabel())
         .buttonStyle(TextButton())
@@ -114,7 +115,7 @@ struct EditorView: View {
             .padding(3)
             .overlay(Circle().strokeBorder(.white, lineWidth: selected ? 2 : 0))
         }
-        .buttonStyle(.plain).help("Warna custom").accessibilityLabel("Warna custom")
+        .buttonStyle(.plain).help(L("Warna custom")).accessibilityLabel(L("Warna custom"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 

@@ -67,7 +67,7 @@ public enum FileNaming {
         let bad = CharacterSet(charactersIn: "/:\\").union(.controlCharacters).union(.newlines)
         let joined = raw.components(separatedBy: bad).joined(separator: "-")
         let trimmed = joined.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
-        return trimmed.isEmpty ? "Lainnya" : String(trimmed.prefix(80))
+        return trimmed.isEmpty ? L("Lainnya") : String(trimmed.prefix(80))
     }
 
     public static func subfolder(_ style: SubfolderStyle, date: Date, app: String, zone: TimeZone = .current) -> String? {

@@ -148,7 +148,7 @@ final class PanelController {
     private func showPreview() {
         guard let shot = store.shot(state.selected), let url = store.mediaURL(shot.id),
               let screen = NSScreen.screens.first(where: { $0.displayID == displayID }) ?? NSScreen.main else { return }
-        if !preview.show(shot, url: url, on: screen, below: state.layout.frame(open: true).minY) { store.notice = "File hasil ini tidak bisa dibaca." }
+        if !preview.show(shot, url: url, on: screen, below: state.layout.frame(open: true).minY) { store.notice = L("File hasil ini tidak bisa dibaca.") }
     }
 
     func copySelected() {
@@ -167,9 +167,9 @@ final class PanelController {
             guard let self else { return }
             self.state.isReadingText = false
             switch result {
-            case .failure(let error): self.store.notice = "Teks gagal dibaca: \(error.localizedDescription)"
+            case .failure(let error): self.store.notice = L("Teks gagal dibaca: \(error.localizedDescription)")
             case .success(let text) where TextRecognizer.copy(text): if self.state.selected == id { self.flash(text: true) }
-            case .success(let text): self.store.notice = text.isEmpty ? "Tidak ada teks di gambar ini." : "Teks gagal disalin."
+            case .success(let text): self.store.notice = text.isEmpty ? L("Tidak ada teks di gambar ini.") : L("Teks gagal disalin.")
             }
         }
     }
@@ -190,7 +190,7 @@ final class PanelController {
     func saveSelected(chooseFolder: Bool) {
         guard let id = state.selected, let shot = store.shot(id) else { return }
         if chooseFolder {
-            if let folder = ShotStore.pickFolder(message: "Pilih folder untuk hasil ini.", start: store.effectiveFolder(shot.kind)) { store.save(id, to: folder) }
+            if let folder = ShotStore.pickFolder(message: L("Pilih folder untuk hasil ini."), start: store.effectiveFolder(shot.kind)) { store.save(id, to: folder) }
         } else if shot.hasSavedFile, let path = shot.savedPath {
             store.reveal(URL(fileURLWithPath: path))
         } else {
@@ -208,7 +208,7 @@ final class PanelController {
 
     func playSelected() {
         guard let id = state.selected, let url = store.dragURL(id) else { return }
-        if !NSWorkspace.shared.open(url) { store.notice = "Tidak ada app untuk memutar video ini." }
+        if !NSWorkspace.shared.open(url) { store.notice = L("Tidak ada app untuk memutar video ini.") }
     }
 
     func clear() {
@@ -299,7 +299,7 @@ final class NotchWindow: NSPanel {
 
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        title = "Hasil SnapCraft"
+        title = L("Hasil SnapCraft")
         level = .statusBar
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         backgroundColor = .clear

@@ -16,10 +16,10 @@ public enum ShotAge {
     public static func text(from date: Date, now: Date) -> String {
         let s = Int(now.timeIntervalSince(date))
         switch s {
-        case ..<60: return "baru saja"
-        case ..<3600: return "\(s / 60) menit lalu"
-        case ..<86_400: return "\(s / 3600) jam lalu"
-        default: return "\(s / 86_400) hari lalu"
+        case ..<60: return L("baru saja")
+        case ..<3600: return L("\(s / 60) menit lalu")
+        case ..<86_400: return L("\(s / 3600) jam lalu")
+        default: return L("\(s / 86_400) hari lalu")
         }
     }
 }

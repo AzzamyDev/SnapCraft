@@ -8,12 +8,13 @@ struct SettingsView: View {
     let store: ShotStore
     @Bindable var preferences: PanelPreferences
     let recording: RecordingPreferences
+    @Bindable var language: LanguagePreference
     @State var page = Page.general
 
     var body: some View {
         VStack(spacing: 20) {
-            Picker("Halaman", selection: $page) {
-                ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            Picker(L("Halaman"), selection: $page) {
+                ForEach(Page.allCases, id: \.self) { Text(L(stored: $0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 360)
             switch page {
@@ -31,41 +32,52 @@ struct SettingsView: View {
     private var general: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Gantikan screenshot bawaan macOS").font(.system(size: 26, weight: .bold))
-                Text("Matikan dulu pintasan bawaan supaya tombol yang biasa Anda pakai membuka SnapCraft.")
+                Text(L("Gantikan screenshot bawaan macOS")).font(.system(size: 26, weight: .bold))
+                Text(L("Matikan dulu pintasan bawaan supaya tombol yang biasa Anda pakai membuka SnapCraft."))
                     .foregroundStyle(.secondary)
             }
             if !model.hasPermission { permissionBanner }
             if model.showsBuiltInWarning {
-                Banner(title: "Pintasan bawaan masih aktif",
-                       text: "Buka Keyboard, Keyboard Shortcuts, lalu Screenshots. Hilangkan semua centangnya.") {
-                    Button("Buka System Settings") { SystemSettingsLink.openKeyboardShortcuts() }.buttonStyle(DarkButton())
+                Banner(title: L("Pintasan bawaan masih aktif"),
+                       text: L("Buka Keyboard, Keyboard Shortcuts, lalu Screenshots. Hilangkan semua centangnya.")) {
+                    Button(L("Buka System Settings")) { SystemSettingsLink.openKeyboardShortcuts() }.buttonStyle(DarkButton())
                 }
             }
             hotKeyList
+            HStack {
+                Text(L("Bahasa")).fontWeight(.medium)
+                Spacer()
+                Picker(L("Bahasa"), selection: $language.choice) {
+                    Text(L("Ikuti sistem")).tag(AppLanguage.system)
+                    // Nama bahasa selalu dalam bahasanya sendiri.
+                    Text(verbatim: "Bahasa Indonesia").tag(AppLanguage.indonesian)
+                    Text(verbatim: "English").tag(AppLanguage.english)
+                }
+                .labelsHidden().fixedSize()
+            }
             VStack(alignment: .leading, spacing: 10) {
-                Text("Hasil menetap di atas layar").fontWeight(.medium)
-                Picker("Hasil menetap di atas layar", selection: $preferences.retention) {
-                    Text("Sampai dihapus").tag(PanelRetention.forever)
-                    Text("1 jam").tag(PanelRetention.hour)
-                    Text("10 detik").tag(PanelRetention.tenSeconds)
+                Text(L("Hasil menetap di atas layar")).fontWeight(.medium)
+                Picker(L("Hasil menetap di atas layar"), selection: $preferences.retention) {
+                    Text(L("Sampai dihapus")).tag(PanelRetention.forever)
+                    Text(L("1 jam")).tag(PanelRetention.hour)
+                    Text(L("10 detik")).tag(PanelRetention.tenSeconds)
                 }
                 .pickerStyle(.segmented).labelsHidden()
                 if preferences.retention != .forever {
-                    Text("Hanya tampilannya yang hilang. File tetap ada, dan hasil yang belum disimpan tetap di panel.")
+                    Text(L("Hanya tampilannya yang hilang. File tetap ada, dan hasil yang belum disimpan tetap di panel."))
                         .font(.system(size: 12)).foregroundStyle(.secondary)
                 }
             }
-            Toggle("Panel ringkas dulu, terbuka saat kursor diarahkan ke sana", isOn: $preferences.compactFirst)
+            Toggle(L("Panel ringkas dulu, terbuka saat kursor diarahkan ke sana"), isOn: $preferences.compactFirst)
                 .toggleStyle(.switch).tint(Theme.settingsTint)
-            Toggle("Buka otomatis saat login", isOn: Binding(
+            Toggle(L("Buka otomatis saat login"), isOn: Binding(
                 get: { model.loginStatus == .enabled || model.loginStatus == .requiresApproval }, set: { model.setOpenAtLogin($0) }))
                 .toggleStyle(.switch)
                 .tint(Color(nsColor: Theme.settingsGreen))
             if model.loginStatus == .requiresApproval {
                 HStack {
-                    Text("Perlu disetujui di System Settings, bagian Login Items.").foregroundStyle(.secondary)
-                    Button("Buka Login Items") { SMAppService.openSystemSettingsLoginItems() }
+                    Text(L("Perlu disetujui di System Settings, bagian Login Items.")).foregroundStyle(.secondary)
+                    Button(L("Buka Login Items")) { SMAppService.openSystemSettingsLoginItems() }
                 }
             }
         }
@@ -79,12 +91,12 @@ struct SettingsView: View {
     }
 
     private var permissionBanner: some View {
-        Banner(title: "Izin rekam layar belum aktif",
-               text: "Tekan Minta Izin. Jika popup tidak muncul, buka System Settings, lalu nyalakan SnapCraft di Privacy & Security, bagian Screen & System Audio Recording. Setelah itu buka ulang SnapCraft.") {
+        Banner(title: L("Izin rekam layar belum aktif"),
+               text: L("Tekan Minta Izin. Jika popup tidak muncul, buka System Settings, lalu nyalakan SnapCraft di Privacy & Security, bagian Screen & System Audio Recording. Setelah itu buka ulang SnapCraft.")) {
             VStack(spacing: 8) {
-                Button("Minta Izin") { ScreenPermission.request() }.buttonStyle(DarkButton())
-                Button("Buka System Settings") { SystemSettingsLink.openScreenRecording() }.buttonStyle(DarkButton())
-                Button("Buka Ulang SnapCraft") { AppRelauncher.relaunch() }.buttonStyle(DarkButton())
+                Button(L("Minta Izin")) { ScreenPermission.request() }.buttonStyle(DarkButton())
+                Button(L("Buka System Settings")) { SystemSettingsLink.openScreenRecording() }.buttonStyle(DarkButton())
+                Button(L("Buka Ulang SnapCraft")) { AppRelauncher.relaunch() }.buttonStyle(DarkButton())
             }
         }
     }
@@ -110,9 +122,9 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .background(Color(nsColor: .quaternarySystemFill), in: RoundedRectangle(cornerRadius: 14))
             HStack {
-                Text("Klik pintasan untuk mengubahnya, Esc untuk batal.").font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(L("Klik pintasan untuk mengubahnya, Esc untuk batal.")).font(.system(size: 12)).foregroundStyle(.secondary)
                 Spacer()
-                Button("Kembalikan Default") { model.resetHotKeys() }.disabled(model.hotKeys == HotKeySettings())
+                Button(L("Kembalikan Default")) { model.resetHotKeys() }.disabled(model.hotKeys == HotKeySettings())
             }
         }
     }

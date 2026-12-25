@@ -8,7 +8,7 @@ public enum MediaKind: String, Codable, CaseIterable, Sendable {
     var stem: String {
         switch self {
         case .image: return "Screenshot "
-        case .video: return "Rekaman "
+        case .video: return L("Rekaman ")
         case .scroll: return "Scroll "
         }
     }

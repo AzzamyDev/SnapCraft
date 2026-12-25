@@ -65,11 +65,11 @@ final class CaptureController {
                     onText(text, display)
                     return
                 }
-                if let id = store.store(image, label: selection.mode.title, app: app, date: date) { onStored(id, display) }
+                if let id = store.store(image, label: selection.mode.label, app: app, date: date) { onStored(id, display) }
             } catch let error as SCStreamError where error.code == .userDeclined {
                 onNeedsPermission()
             } catch {
-                ErrorAlert.show(selection.purpose == .text ? "Teks gagal diambil" : "Screenshot gagal", error.localizedDescription)
+                ErrorAlert.show(selection.purpose == .text ? L("Teks gagal diambil") : L("Screenshot gagal"), error.localizedDescription)
             }
         }
     }

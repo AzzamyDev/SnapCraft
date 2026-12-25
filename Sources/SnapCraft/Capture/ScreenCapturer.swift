@@ -20,9 +20,9 @@ enum CaptureError: LocalizedError {
     case displayGone, windowGone, encodingFailed
     var errorDescription: String? {
         switch self {
-        case .displayGone: return "Layar tidak ditemukan. Mungkin baru saja dilepas."
-        case .windowGone: return "Window sudah tertutup sebelum sempat diambil."
-        case .encodingFailed: return "Gambar gagal diubah menjadi PNG."
+        case .displayGone: return L("Layar tidak ditemukan. Mungkin baru saja dilepas.")
+        case .windowGone: return L("Window sudah tertutup sebelum sempat diambil.")
+        case .encodingFailed: return L("Gambar gagal diubah menjadi PNG.")
         }
     }
 }

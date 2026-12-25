@@ -8,10 +8,10 @@ enum TextRecognizer {
     static func recognize(_ data: Data, helper: URL? = Bundle.main.executableURL) async throws -> String {
         try await Task.detached(priority: .userInitiated) {
             guard let source = CGImageSourceCreateWithData(data as CFData, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-                throw PaddleOCR.Failure("Gambar tidak bisa dibaca.")
+                throw PaddleOCR.Failure(L("Gambar tidak bisa dibaca."))
             }
             do {
-                guard let helper else { throw PaddleOCR.Failure("App tidak menemukan dirinya sendiri.") }
+                guard let helper else { throw PaddleOCR.Failure(L("App tidak menemukan dirinya sendiri.")) }
                 return try OCRHelper.recognize(data, executable: helper, timeout: 30 + Double(image.height) / 500)
             } catch {
                 NSLog("SnapCraft: OCR memakai cadangan Vision: \(error.localizedDescription)")

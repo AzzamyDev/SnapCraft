@@ -59,7 +59,7 @@ final class RecordingController {
     func start(_ selection: Selection, app: String, display: CGDirectDisplayID) {
         guard !isActive else { return }
         guard store.recordingURL(UUID()) != nil else {
-            ErrorAlert.show("Rekaman tidak bisa dimulai", "Folder penyimpanan cadangan tidak bisa dibuka.")
+            ErrorAlert.show(L("Rekaman tidak bisa dimulai"), L("Folder penyimpanan cadangan tidak bisa dibuka."))
             return
         }
         stopRequested = false
@@ -68,7 +68,7 @@ final class RecordingController {
         state = .starting
         Task {
             let (parts, problem) = await record(selection.target)
-            await finish(parts, label: "Rekaman " + selection.mode.title.lowercased(), app: app, display: display, problem: problem)
+            await finish(parts, label: "Rekaman " + selection.mode.label.lowercased(), app: app, display: display, problem: problem)
         }
     }
 
@@ -182,14 +182,14 @@ final class RecordingController {
         let broken = parts.filter { part in !playable.contains { $0.id == part.id } && FileManager.default.fileExists(atPath: part.url.path) }
 
         var notes: [String] = []
-        if let problem { notes.append("Rekaman berhenti lebih awal: \(problem.localizedDescription)") }
-        if problem == nil, !broken.isEmpty { notes.append("Sebagian rekaman tidak bisa diputar.") }
+        if let problem { notes.append(L("Rekaman berhenti lebih awal: \(problem.localizedDescription)")) }
+        if problem == nil, !broken.isEmpty { notes.append(L("Sebagian rekaman tidak bisa diputar.")) }
 
         var results = playable
         if playable.count > 1, let joined = await join(playable) {
             results = [joined]
         } else if playable.count > 1 {
-            notes.append("Rekaman tersimpan sebagai \(playable.count) bagian karena tidak bisa digabung.")
+            notes.append(L("Rekaman tersimpan sebagai \(playable.count) bagian karena tidak bisa digabung."))
         }
         var stored: [UUID] = []
         // Waktu selesai, bukan mulai: batas waktu panel dihitung dari sini.
@@ -212,8 +212,8 @@ final class RecordingController {
         } else if (problem as? SCStreamError)?.code == .userDeclined {
             onNeedsPermission()
         } else {
-            let kept = broken.isEmpty ? "" : "\n\nFile mentahnya disimpan di:\n" + broken.map(\.url.path).joined(separator: "\n")
-            ErrorAlert.show("Rekaman gagal", (problem?.localizedDescription ?? "Tidak ada gambar yang terekam. Mungkin terlalu singkat.") + kept)
+            let kept = broken.isEmpty ? "" : L("\n\nFile mentahnya disimpan di:\n") + broken.map(\.url.path).joined(separator: "\n")
+            ErrorAlert.show(L("Rekaman gagal"), (problem?.localizedDescription ?? L("Tidak ada gambar yang terekam. Mungkin terlalu singkat.")) + kept)
         }
     }
 
@@ -246,7 +246,7 @@ final class RecordingController {
     private func placeBar() {
         guard let screen = NSScreen.screens.first(where: { $0.displayID == barDisplay }) ?? NSScreen.main else { return }
         bar?.orderOut(nil)
-        bar = NotchBarPanel(RecordingBar(recorder: self, layout: screen.notchLayout), frame: screen.notchLayout.recordingFrame, title: "Kontrol rekaman")
+        bar = NotchBarPanel(RecordingBar(recorder: self, layout: screen.notchLayout), frame: screen.notchLayout.recordingFrame, title: L("Kontrol rekaman"))
         bar?.orderFrontRegardless()
     }
 

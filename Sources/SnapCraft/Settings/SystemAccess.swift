@@ -16,7 +16,7 @@ enum SystemSettingsLink {
 
     private static func open(_ path: String) {
         guard let url = URL(string: "x-apple.systempreferences:" + path), NSWorkspace.shared.open(url) else {
-            ErrorAlert.show("System Settings tidak bisa dibuka", "Buka System Settings secara manual dari menu Apple.")
+            ErrorAlert.show(L("System Settings tidak bisa dibuka"), L("Buka System Settings secara manual dari menu Apple."))
             return
         }
     }
@@ -40,7 +40,7 @@ enum AppRelauncher {
         task.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; open \"$2\"", "sh",
                           String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath]
         do { try task.run(); NSApp.terminate(nil) } catch {
-            ErrorAlert.show("Tidak bisa membuka ulang", "Tutup lalu buka SnapCraft secara manual.\n\n\(error.localizedDescription)")
+            ErrorAlert.show(L("Tidak bisa membuka ulang"), L("Tutup lalu buka SnapCraft secara manual.\n\n\(error.localizedDescription)"))
         }
     }
 }

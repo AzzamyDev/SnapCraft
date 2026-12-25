@@ -5,7 +5,7 @@ import Foundation
 
 public enum EditorError: LocalizedError {
     case renderFailed
-    public var errorDescription: String? { "Gambar gagal dirender." }
+    public var errorDescription: String? { L("Gambar gagal dirender.") }
 }
 
 /// Preview dan ekspor memakai kode yang sama. Hasilnya bitmap baru: tidak ada layer, objek, atau metadata asli.

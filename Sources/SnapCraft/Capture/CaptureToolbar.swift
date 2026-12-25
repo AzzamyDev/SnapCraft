@@ -1,9 +1,13 @@
 import SwiftUI
+import SnapCore
 
 enum CaptureMode: CaseIterable {
     case area, window, fullScreen
 
-    var title: String {
+    var title: String { L(stored: label) }
+
+    /// Yang dicatat bersama hasil, tidak ikut berubah bahasa.
+    var label: String {
         switch self {
         case .area: return "Area"
         case .window: return "Window"
@@ -42,17 +46,17 @@ final class OverlayState {
     var hint: String {
         let verb: String, drag: String
         switch purpose {
-        case .screenshot: (verb, drag) = ("mengambil", "memilih area")
-        case .recording: (verb, drag) = ("merekam", "merekam area")
-        case .scroll: (verb, drag) = ("mulai scroll", "memilih area yang akan discroll")
-        case .text: (verb, drag) = ("menyalin teks", "memilih area berisi teks")
+        case .screenshot: (verb, drag) = (L("mengambil"), L("memilih area"))
+        case .recording: (verb, drag) = (L("merekam"), L("merekam area"))
+        case .scroll: (verb, drag) = (L("mulai scroll"), L("memilih area yang akan discroll"))
+        case .text: (verb, drag) = (L("menyalin teks"), L("memilih area berisi teks"))
         }
         switch mode {
         case .area:
-            return isDragging ? "Lepas mouse untuk \(verb). Esc untuk batal."
-                : "Seret untuk \(drag). Spasi untuk window, Esc untuk batal."
-        case .window: return "Klik window untuk \(verb). Spasi untuk area, Esc untuk batal."
-        case .fullScreen: return "Klik layar atau tekan Return untuk \(verb). Esc untuk batal."
+            return isDragging ? L("Lepas mouse untuk \(verb). Esc untuk batal.")
+                : L("Seret untuk \(drag). Spasi untuk window, Esc untuk batal.")
+        case .window: return L("Klik window untuk \(verb). Spasi untuk area, Esc untuk batal.")
+        case .fullScreen: return L("Klik layar atau tekan Return untuk \(verb). Esc untuk batal.")
         }
     }
 }
@@ -87,17 +91,17 @@ struct CaptureToolbar: View {
     /// Sakelar: menentukan apa yang dilakukan dengan pilihan berikutnya. Mati semua = screenshot.
     private var scrollButton: some View {
         cell("arrow.up.and.down.text.horizontal", "Scroll", selected: state.purpose == .scroll, fill: Color(nsColor: Theme.accent), text: Color(nsColor: Theme.onAccent)) { toggle(.scroll) }
-            .accessibilityHint("Sambung isi yang discroll menjadi satu gambar panjang")
+            .accessibilityHint(L("Sambung isi yang discroll menjadi satu gambar panjang"))
     }
 
     private var textButton: some View {
-        cell("text.viewfinder", "Teks", selected: state.purpose == .text, fill: Color(nsColor: Theme.accent), text: Color(nsColor: Theme.onAccent)) { toggle(.text) }
-            .accessibilityHint("Salin teks dari pilihan berikutnya")
+        cell("text.viewfinder", L("Teks"), selected: state.purpose == .text, fill: Color(nsColor: Theme.accent), text: Color(nsColor: Theme.onAccent)) { toggle(.text) }
+            .accessibilityHint(L("Salin teks dari pilihan berikutnya"))
     }
 
     private var recordButton: some View {
-        cell("record.circle", "Rekam", selected: state.purpose == .recording, fill: Color(nsColor: Theme.recording), text: .white) { toggle(.recording) }
-            .accessibilityHint("Rekam pilihan berikutnya, bukan screenshot")
+        cell("record.circle", L("Rekam"), selected: state.purpose == .recording, fill: Color(nsColor: Theme.recording), text: .white) { toggle(.recording) }
+            .accessibilityHint(L("Rekam pilihan berikutnya, bukan screenshot"))
     }
 
     private func button(_ mode: CaptureMode) -> some View {

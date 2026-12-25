@@ -16,12 +16,12 @@ final class EditorController: NSObject, NSWindowDelegate {
     func open(_ id: UUID) {
         if let open = sessions.first(where: { $0.shot.id == id }) { focus(open.window); return }
         guard let shot = store.shot(id), let (image, unit) = store.fullImage(id) else {
-            ErrorAlert.show("Gambar tidak bisa dibuka", "File hasil ini rusak atau sudah hilang.")
+            ErrorAlert.show(L("Gambar tidak bisa dibuka"), L("File hasil ini rusak atau sudah hilang."))
             return
         }
         let model = EditorModel(base: image, unit: unit)
         let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-        window.title = "Edit \(shot.label)"
+        window.title = "Edit \(L(stored: shot.label))"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.appearance = NSAppearance(named: .darkAqua)
@@ -53,9 +53,9 @@ final class EditorController: NSObject, NSWindowDelegate {
             guard NSPasteboard.general.setData(image.png, forType: .png) else { throw EditorError.renderFailed }
             session.model.flashCopied()
             NSAccessibility.post(element: window, notification: .announcementRequested,
-                                 userInfo: [.announcement: "Gambar tersalin", .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+                                 userInfo: [.announcement: L("Gambar tersalin"), .priority: NSAccessibilityPriorityLevel.medium.rawValue])
         } catch {
-            ErrorAlert.show("Gambar gagal disalin", error.localizedDescription)
+            ErrorAlert.show(L("Gambar gagal disalin"), error.localizedDescription)
         }
     }
 
@@ -67,14 +67,14 @@ final class EditorController: NSObject, NSWindowDelegate {
             let image = try session.model.flattened(), base = session.shot.label
             let label = base.hasSuffix(" (edit)") ? base : base + " (edit)"
             guard let id = store.store(image, label: label, app: session.shot.app, date: Date(), alwaysSave: true) else { return false }
-            if session.model.document.hidesData, store.notice == nil { store.notice = "Tersimpan. Versi asli tanpa sensor masih ada di panel." }
+            if session.model.document.hidesData, store.notice == nil { store.notice = L("Tersimpan. Versi asli tanpa sensor masih ada di panel.") }
             session.model.markSaved()
             let display = window.screen?.displayID ?? CGMainDisplayID()
             window.close()
             onSaved(id, display)
             return true
         } catch {
-            ErrorAlert.show("Gambar gagal disimpan", error.localizedDescription)
+            ErrorAlert.show(L("Gambar gagal disimpan"), error.localizedDescription)
             return false
         }
     }
@@ -88,11 +88,11 @@ final class EditorController: NSObject, NSWindowDelegate {
         guard session.model.isDirty else { return true }
         focus(window)
         let alert = NSAlert()
-        alert.messageText = "Simpan perubahan?"
-        alert.informativeText = "Anotasi hilang jika tidak disimpan. Gambar aslinya tetap ada."
-        alert.addButton(withTitle: "Simpan")
-        alert.addButton(withTitle: "Batal")
-        alert.addButton(withTitle: "Buang Perubahan").hasDestructiveAction = true
+        alert.messageText = L("Simpan perubahan?")
+        alert.informativeText = L("Anotasi hilang jika tidak disimpan. Gambar aslinya tetap ada.")
+        alert.addButton(withTitle: L("Simpan"))
+        alert.addButton(withTitle: L("Batal"))
+        alert.addButton(withTitle: L("Buang Perubahan")).hasDestructiveAction = true
         switch alert.runModal() {
         case .alertFirstButtonReturn: return save(window)
         case .alertThirdButtonReturn: return true

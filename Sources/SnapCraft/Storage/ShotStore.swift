@@ -35,8 +35,8 @@ final class ShotStore {
             library = try ShotLibrary(folder: folder)
         } catch {
             library = nil
-            ErrorAlert.show("Penyimpanan cadangan tidak bisa dibuka",
-                            "Screenshot tetap disimpan ke folder, tetapi tidak muncul di panel.\n\n\(error.localizedDescription)")
+            ErrorAlert.show(L("Penyimpanan cadangan tidak bisa dibuka"),
+                            L("Screenshot tetap disimpan ke folder, tetapi tidak muncul di panel.\n\n\(error.localizedDescription)"))
         }
         try? FileManager.default.removeItem(at: Self.dragFolder)
         refresh()
@@ -54,7 +54,7 @@ final class ShotStore {
 
     private func persist<T: Encodable>(_ value: T, _ key: String) {
         do { defaults.set(try JSONEncoder().encode(value), forKey: key) } catch {
-            ErrorAlert.show("Pengaturan tidak tersimpan", error.localizedDescription)
+            ErrorAlert.show(L("Pengaturan tidak tersimpan"), error.localizedDescription)
         }
     }
 
@@ -82,7 +82,7 @@ final class ShotStore {
         do {
             let result = try files(shot.kind).save(.data(image.png), kind: shot.kind, settings: settings.scoped(to: shot.kind), date: shot.date, app: shot.app)
             lastSaved = result.url
-            ErrorAlert.show("Screenshot tersimpan, tetapi tidak masuk panel", "Lokasi: \(result.url.path)\n\n\(reason.localizedDescription)")
+            ErrorAlert.show(L("Screenshot tersimpan, tetapi tidak masuk panel"), L("Lokasi: \(result.url.path)\n\n\(reason.localizedDescription)"))
         } catch {
             rescue(image, shot: shot, error: error)
         }
@@ -95,10 +95,10 @@ final class ShotStore {
             NSApp.activate()
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Screenshot gagal disimpan"
-            alert.informativeText = reason + "\n\nTidak ada salinan lain. Pilih lokasi supaya hasil tidak hilang."
-            alert.addButton(withTitle: "Simpan ke…")
-            alert.addButton(withTitle: "Buang Screenshot")
+            alert.messageText = L("Screenshot gagal disimpan")
+            alert.informativeText = reason + L("\n\nTidak ada salinan lain. Pilih lokasi supaya hasil tidak hilang.")
+            alert.addButton(withTitle: L("Simpan ke…"))
+            alert.addButton(withTitle: L("Buang Screenshot"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
             let panel = NSSavePanel()
             panel.allowedContentTypes = [.png]
@@ -109,7 +109,7 @@ final class ShotStore {
                 lastSaved = url
                 return
             } catch CocoaError.fileWriteFileExists {
-                reason = "File \(url.lastPathComponent) sudah ada dan tidak ditimpa. Pilih nama lain."
+                reason = L("File \(url.lastPathComponent) sudah ada dan tidak ditimpa. Pilih nama lain.")
             } catch {
                 reason = error.localizedDescription
             }
@@ -154,11 +154,11 @@ final class ShotStore {
         switch result {
         case .success(let saved):
             lastSaved = saved.url
-            if saved.usedFallback { notice = "Folder pilihan bermasalah. Disimpan ke folder default." }
-            do { try library?.markSaved(id, url: saved.url) } catch { notice = "File tersimpan, tetapi catatannya gagal ditulis." }
+            if saved.usedFallback { notice = L("Folder pilihan bermasalah. Disimpan ke folder default.") }
+            do { try library?.markSaved(id, url: saved.url) } catch { notice = L("File tersimpan, tetapi catatannya gagal ditulis.") }
             return true
         case .failure(let error):
-            notice = "Belum tersimpan: \(error.localizedDescription)"
+            notice = L("Belum tersimpan: \(error.localizedDescription)")
             return false
         }
     }
@@ -182,7 +182,7 @@ final class ShotStore {
             try library.register(Shot(id: id, date: date, label: label, app: app, width: Int(info.size.width), height: Int(info.size.height), kind: .video, duration: info.duration))
         } catch {
             // File tetap ada di folder cadangan dan dipulihkan saat app dibuka lagi.
-            ErrorAlert.show("Rekaman belum masuk panel", "Filenya aman di \(url.path).\n\n\(error.localizedDescription)")
+            ErrorAlert.show(L("Rekaman belum masuk panel"), L("Filenya aman di \(url.path).\n\n\(error.localizedDescription)"))
         }
         refresh()
         if settings.autoSave { save(id) }
@@ -216,7 +216,7 @@ final class ShotStore {
             }
             refresh()
             if !broken.isEmpty {
-                ErrorAlert.show("Rekaman terakhir terputus", "Filenya tidak bisa diputar, tetapi tidak dihapus:\n" + broken.joined(separator: "\n"))
+                ErrorAlert.show(L("Rekaman terakhir terputus"), L("Filenya tidak bisa diputar, tetapi tidak dihapus:\n") + broken.joined(separator: "\n"))
             }
         }
     }
@@ -229,7 +229,7 @@ final class ShotStore {
             return NSPasteboard.general.writeObjects([url as NSURL])
         }
         guard let library, let data = try? Data(contentsOf: library.imageURL(id)) else {
-            notice = "Gambar tidak bisa dibaca."
+            notice = L("Gambar tidak bisa dibaca.")
             return false
         }
         NSPasteboard.general.clearContents()
@@ -239,7 +239,7 @@ final class ShotStore {
     /// Hilang dari panel saja. Hasil yang belum tersimpan masuk Trash, bukan langsung musnah.
     func removeFromPanel(_ id: UUID) {
         guard let library, let shot = shot(id) else { return }
-        attempt("Gagal dihapus") {
+        attempt(L("Gagal dihapus")) {
             if shot.hasSavedFile { try library.remove(id) } else { try library.discard(id, trash: Self.trash) }
         }
     }
@@ -255,14 +255,14 @@ final class ShotStore {
                 if shot.hasSavedFile { try library.remove(shot.id) } else { try library.discard(shot.id, trash: Self.trash); trashed += 1 }
             } catch { problem = error }
         }
-        if let problem { notice = "Sebagian gagal dibersihkan: \(problem.localizedDescription)" }
+        if let problem { notice = L("Sebagian gagal dibersihkan: \(problem.localizedDescription)") }
         refresh()
         return trashed
     }
 
     func trashFile(_ id: UUID) {
         guard let library, let path = shot(id)?.savedPath else { return }
-        attempt("File gagal dipindah ke Trash") {
+        attempt(L("File gagal dipindah ke Trash")) {
             try Self.trash(URL(fileURLWithPath: path))
             try library.remove(id)
         }
@@ -276,7 +276,7 @@ final class ShotStore {
 
     func reveal(_ url: URL) {
         guard FileManager.default.fileExists(atPath: url.path) else {
-            ErrorAlert.show("File tidak ditemukan", "\(url.path) sudah dipindah atau dihapus.")
+            ErrorAlert.show(L("File tidak ditemukan"), L("\(url.path) sudah dipindah atau dihapus."))
             return
         }
         NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -308,7 +308,7 @@ final class ShotStore {
             if !FileManager.default.fileExists(atPath: url.path) { try FileManager.default.copyItem(at: library.fileURL(shot), to: url) }
             return url
         } catch {
-            notice = "Tidak bisa di-drag: \(error.localizedDescription)"
+            notice = L("Tidak bisa di-drag: \(error.localizedDescription)")
             return nil
         }
     }
@@ -339,7 +339,7 @@ final class ShotStore {
         guard let library else { return }
         let old = library.expired(after: seconds, now: Date())
         guard !old.isEmpty else { return }
-        attempt("Panel gagal dibersihkan") { try old.forEach { try library.remove($0) } }
+        attempt(L("Panel gagal dibersihkan")) { try old.forEach { try library.remove($0) } }
     }
 
     func cleanup() { library?.cleanup(days: settings.cleanupDays, now: Date(), trash: Self.trash) }
@@ -365,7 +365,7 @@ final class ShotStore {
         do {
             settings[kind] = try url?.bookmarkData()
         } catch {
-            ErrorAlert.show("Folder tidak bisa dipakai", error.localizedDescription)
+            ErrorAlert.show(L("Folder tidak bisa dipakai"), error.localizedDescription)
         }
     }
 
@@ -375,7 +375,7 @@ final class ShotStore {
             if chosenFolder(kind) == nil { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
             NSWorkspace.shared.open(folder)
         } catch {
-            ErrorAlert.show("Folder tidak bisa dibuka", error.localizedDescription)
+            ErrorAlert.show(L("Folder tidak bisa dibuka"), error.localizedDescription)
         }
     }
 
@@ -387,7 +387,7 @@ final class ShotStore {
         panel.canCreateDirectories = true
         panel.directoryURL = start
         panel.message = message
-        panel.prompt = "Pilih"
+        panel.prompt = L("Pilih")
         return panel.runModal() == .OK ? panel.url : nil
     }
 }

@@ -6,53 +6,53 @@ struct StorageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Folder penyimpanan").font(.system(size: 26, weight: .bold))
+            Text(L("Folder penyimpanan")).font(.system(size: 26, weight: .bold))
             VStack(spacing: 0) {
                 folderRow("Screenshot", .image)
                 Divider()
-                folderRow("Rekaman layar", .video)
+                folderRow(L("Rekaman layar"), .video)
                 Divider()
                 folderRow("Scrolling capture", .scroll)
             }
             .card()
 
             VStack(spacing: 0) {
-                Row("Simpan otomatis setelah capture") {
-                    Toggle("Simpan otomatis setelah capture", isOn: $store.settings.autoSave).labelsHidden().toggleStyle(.switch).tint(Theme.settingsTint)
+                Row(L("Simpan otomatis setelah capture")) {
+                    Toggle(L("Simpan otomatis setelah capture"), isOn: $store.settings.autoSave).labelsHidden().toggleStyle(.switch).tint(Theme.settingsTint)
                 }
                 Divider()
-                Row("Buat subfolder") {
-                    Picker("Buat subfolder", selection: $store.settings.subfolder) {
-                        Text("Tidak ada").tag(SubfolderStyle.none)
-                        Text("Per bulan").tag(SubfolderStyle.month)
-                        Text("Per hari").tag(SubfolderStyle.day)
-                        Text("Per aplikasi").tag(SubfolderStyle.app)
+                Row(L("Buat subfolder")) {
+                    Picker(L("Buat subfolder"), selection: $store.settings.subfolder) {
+                        Text(L("Tidak ada")).tag(SubfolderStyle.none)
+                        Text(L("Per bulan")).tag(SubfolderStyle.month)
+                        Text(L("Per hari")).tag(SubfolderStyle.day)
+                        Text(L("Per aplikasi")).tag(SubfolderStyle.app)
                     }.labelsHidden().fixedSize()
                 }
                 Divider()
-                Row("Nama file") {
-                    Picker("Nama file", selection: $store.settings.naming) {
-                        Text("Tanggal dan jam").tag(NameStyle.dateTime)
-                        Text("Aplikasi dan tanggal").tag(NameStyle.appDate)
-                        Text("Nomor urut").tag(NameStyle.sequence)
+                Row(L("Nama file")) {
+                    Picker(L("Nama file"), selection: $store.settings.naming) {
+                        Text(L("Tanggal dan jam")).tag(NameStyle.dateTime)
+                        Text(L("Aplikasi dan tanggal")).tag(NameStyle.appDate)
+                        Text(L("Nomor urut")).tag(NameStyle.sequence)
                     }.labelsHidden().fixedSize()
                 }
                 Divider()
-                Row("Pindahkan ke Trash setelah") {
-                    Picker("Pindahkan ke Trash setelah", selection: $store.settings.cleanupDays) {
-                        Text("Tidak pernah").tag(0)
-                        Text("30 hari").tag(30)
-                        Text("90 hari").tag(90)
+                Row(L("Pindahkan ke Trash setelah")) {
+                    Picker(L("Pindahkan ke Trash setelah"), selection: $store.settings.cleanupDays) {
+                        Text(L("Tidak pernah")).tag(0)
+                        Text(L("30 hari")).tag(30)
+                        Text(L("90 hari")).tag(90)
                     }.labelsHidden().fixedSize()
                 }
             }
             .card()
 
             if !store.settings.autoSave {
-                Text("Hasil menunggu di panel sampai Anda menekan Simpan.").font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(L("Hasil menunggu di panel sampai Anda menekan Simpan.")).font(.system(size: 12)).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("Contoh hasil").font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(L("Contoh hasil")).font(.system(size: 12)).foregroundStyle(.secondary)
                 Text(tilde(FileNaming.example(store.settings, root: store.effectiveFolder(.image), date: Date(), app: "Safari")))
                     .fontWeight(.medium).textSelection(.enabled)
             }
@@ -70,15 +70,15 @@ struct StorageView: View {
                     Text(tilde(store.effectiveFolder(kind).path)).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer()
-                if store.usesCustomFolder(kind) { Button("Pakai Default") { store.chooseFolder(nil, for: kind) } }
-                Button("Buka") { store.openFolder(kind) }.accessibilityLabel("Buka folder \(title) di Finder")
-                Button("Ganti…") {
-                    if let url = ShotStore.pickFolder(message: "Pilih folder untuk \(title.lowercased()).", start: store.effectiveFolder(kind)) { store.chooseFolder(url, for: kind) }
+                if store.usesCustomFolder(kind) { Button(L("Pakai Default")) { store.chooseFolder(nil, for: kind) } }
+                Button(L("Buka")) { store.openFolder(kind) }.accessibilityLabel(L("Buka folder \(title) di Finder"))
+                Button(L("Ganti…")) {
+                    if let url = ShotStore.pickFolder(message: L("Pilih folder untuk \(title.lowercased())."), start: store.effectiveFolder(kind)) { store.chooseFolder(url, for: kind) }
                 }
-                .accessibilityLabel("Ganti folder \(title)")
+                .accessibilityLabel(L("Ganti folder \(title)"))
             }
             if store.folderMissing(kind) {
-                Text("Folder pilihan tidak ditemukan. Sementara ini hasil disimpan ke folder default.").font(.system(size: 12)).foregroundStyle(.red)
+                Text(L("Folder pilihan tidak ditemukan. Sementara ini hasil disimpan ke folder default.")).font(.system(size: 12)).foregroundStyle(.red)
             }
         }
         .padding(.vertical, 13)

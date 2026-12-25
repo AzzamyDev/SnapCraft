@@ -49,20 +49,20 @@ final class AppModel {
 
     private func save() {
         do { UserDefaults.standard.set(try JSONEncoder().encode(hotKeys), forKey: Self.key) } catch {
-            ErrorAlert.show("Pintasan tidak tersimpan", error.localizedDescription)
+            ErrorAlert.show(L("Pintasan tidak tersimpan"), error.localizedDescription)
         }
         registerHotKeys()
     }
 
     private func registerHotKeys() {
-        hotKeyErrors = Dictionary(uniqueKeysWithValues: center.register(hotKeys).map { ($0, "Pintasan ini tidak bisa didaftarkan. Pilih yang lain.") })
+        hotKeyErrors = Dictionary(uniqueKeysWithValues: center.register(hotKeys).map { ($0, L("Pintasan ini tidak bisa didaftarkan. Pilih yang lain.")) })
     }
 
     func setOpenAtLogin(_ on: Bool) {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            ErrorAlert.show("Buka saat login gagal diubah", error.localizedDescription)
+            ErrorAlert.show(L("Buka saat login gagal diubah"), error.localizedDescription)
         }
         refresh()
     }

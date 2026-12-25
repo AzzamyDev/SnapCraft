@@ -153,7 +153,7 @@ final class OverlayView: NSView {
         self.scale = scale
         super.init(frame: frame)
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .cursorUpdate, .activeAlways, .inVisibleRect], owner: self))
-        setAccessibilityLabel("Pilih bagian layar")
+        setAccessibilityLabel(L("Pilih bagian layar"))
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }

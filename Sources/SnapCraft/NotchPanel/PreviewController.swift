@@ -11,18 +11,22 @@ final class PreviewController {
     var onClose: () -> Void = {}
     private var window: PreviewWindow?
     private var content: NSView?
+    /// Teks tombolnya dibuat sekali, jadi window dibuat ulang jika bahasa berganti.
+    private var builtFor: AppLanguage?
 
     /// `limit` adalah tepi bawah panel hasil, supaya preview tidak menutupinya.
     func show(_ shot: Shot, url: URL, on screen: NSScreen, below limit: CGFloat) -> Bool {
         guard FileManager.default.isReadableFile(atPath: url.path), let view = makeContent(shot, url: url) else { return false }
+        if builtFor != Localization.shared.current { window = nil }
         let window = self.window ?? makeWindow()
+        builtFor = Localization.shared.current
         self.window = window
         removeContent()
         content = view
         shown = shot.id
 
         window.setFrame(PreviewLayout.frame(CGSize(width: shot.width, height: shot.height), scale: screen.backingScaleFactor, visible: screen.visibleFrame, below: limit), display: false)
-        window.setAccessibilityLabel("Preview \(shot.label)")
+        window.setAccessibilityLabel("Preview \(L(stored: shot.label))")
         view.frame = window.contentView!.bounds
         view.autoresizingMask = [.width, .height]
         window.contentView!.addSubview(view, positioned: .below, relativeTo: nil)
@@ -82,11 +86,11 @@ final class PreviewController {
         root.layer?.backgroundColor = NSColor(white: 0.11, alpha: 1).cgColor
         root.layer?.cornerRadius = 12
         root.layer?.masksToBounds = true
-        let image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Tutup preview")!
+        let image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: L("Tutup preview"))!
             .withSymbolConfiguration(.init(pointSize: 20, weight: .semibold).applying(.init(paletteColors: [.white, .black.withAlphaComponent(0.7)])))!
         let button = NSButton(image: image, target: self, action: #selector(closeClicked))
         button.isBordered = false
-        button.toolTip = "Tutup (Esc)"
+        button.toolTip = L("Tutup (Esc)")
         button.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(button)
         NSLayoutConstraint.activate([

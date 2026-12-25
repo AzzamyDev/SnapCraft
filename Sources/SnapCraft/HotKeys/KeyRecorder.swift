@@ -15,7 +15,7 @@ struct KeyRecorder: NSViewRepresentable {
         view.onRecording = onRecording
         view.onRecord = onRecord
         view.combo = combo
-        view.setAccessibilityLabel("Pintasan \(title), \(combo.display)")
+        view.setAccessibilityLabel(L("Pintasan \(title), \(combo.display)"))
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: KeyRecorderButton, context: Context) -> CGSize? {
@@ -49,7 +49,7 @@ final class KeyRecorderButton: NSButton {
     }
 
     private func refresh() {
-        title = recording ? "Tekan tombol…" : combo?.display ?? ""
+        title = recording ? L("Tekan tombol…") : combo?.display ?? ""
         contentTintColor = recording ? Theme.onAccent : .labelColor
         invalidateIntrinsicContentSize()
         needsDisplay = true

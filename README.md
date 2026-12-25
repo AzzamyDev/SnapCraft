@@ -1,138 +1,142 @@
 <div align="center">
 
-<img src="docs/assets/logo.png" width="128" alt="Logo SnapCraft">
+<img src="docs/assets/logo.png" width="128" alt="SnapCraft logo">
 
 # SnapCraft
 
-**Screenshot, rekam layar, OCR, dan scrolling capture dari notch Mac Anda.**
+**Screenshots, screen recording, OCR, and scrolling capture, right from your Mac's notch.**
 
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-0B1628?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-arm64-FFB224)
 ![Offline](https://img.shields.io/badge/offline-100%25-2F5D62)
-[![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-blue)](LICENSE)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Fitur](#fitur) · [Instalasi](#instalasi) · [Hotkey](#hotkey) · [Editor](#editor) · [Pengembangan](#pengembangan)
+[Features](#features) · [Installation](#installation) · [Shortcuts](#shortcuts) · [Editor](#editor) · [Development](#development)
 
-<img src="docs/assets/editor.png" width="760" alt="Editor SnapCraft dengan panah, nomor langkah, blur, dan blok penutup">
+<img src="docs/assets/editor.png" width="760" alt="SnapCraft editor showing an arrow, numbered steps, blur, and a solid redaction block">
 
 </div>
 
-SnapCraft menggantikan screenshot dan rekam layar bawaan macOS. Semua hasil
-berkumpul di panel yang menempel di notch, siap disalin, diedit, atau diseret ke
-app lain. App ini tidak memakai akun, analytics, atau akses jaringan.
+SnapCraft replaces the built-in macOS screenshot and screen recording tools.
+Every capture lands in a panel attached to the notch, ready to copy, edit, or
+drag into another app. There are no accounts, no analytics, and no network access.
 
-## Fitur
+## Features
 
-- **Screenshot:** area, window, atau layar penuh, dengan dukungan Retina.
-- **Panel di notch:** hasil tetap ada walau app ditutup atau crash. Di layar tanpa
-  notch, panel menjadi kapsul di bawah menu bar.
-- **Editor:** panah, teks, nomor langkah, stabilo, crop, blur, dan blok penutup
-  untuk data rahasia.
-- **Rekam layar:** MP4 30 atau 60 fps tanpa suara, bisa dijeda dari notch.
-- **OCR:** pilih area dan teksnya langsung masuk clipboard, tanpa internet.
-- **Scrolling capture:** halaman panjang disambung otomatis menjadi satu gambar.
-- **File aman:** file yang sudah ada tidak pernah ditimpa.
+- **Screenshots:** capture an area, a window, or the full screen, with Retina support.
+- **Notch panel:** captures stay available even if the app quits or crashes. On
+  displays without a notch, the panel becomes a capsule below the menu bar.
+- **Editor:** arrows, text, numbered steps, highlighter, crop, blur, and solid
+  blocks for sensitive data.
+- **Screen recording:** silent MP4 at 30 or 60 fps, with pause and resume from the notch.
+- **OCR:** select an area and its text goes straight to the clipboard, fully offline.
+- **Scrolling capture:** long pages are stitched into a single image automatically.
+- **Two languages:** English and Indonesian. Follows the system by default; change it
+  in Settings > General.
+- **Safe files:** existing files are never overwritten.
 
 <div align="center">
-<img src="docs/assets/panel.png" width="460" alt="Panel hasil dengan thumbnail dan tombol Salin, Simpan, Edit, Teks, dan Hapus">
+<img src="docs/assets/panel.png" width="460" alt="Capture panel with thumbnails and buttons to copy, save, edit, extract text, and delete">
 <br><br>
-<img src="docs/assets/toolbar.png" width="520" alt="Toolbar capture: Area, Window, Layar penuh, Scroll, Teks, Rekam">
+<img src="docs/assets/toolbar.png" width="520" alt="Capture toolbar: Area, Window, Full screen, Scroll, Text, Record">
 </div>
 
-## Instalasi
+## Installation
 
-Butuh Mac Apple silicon dengan macOS 15+, Xcode 16 atau lebih baru, dan sertifikat
-Apple Development (gratis, lewat Xcode > Settings > Accounts).
+You need an Apple silicon Mac running macOS 15 or later, Xcode 16 or later, and an
+Apple Development certificate (free, via Xcode > Settings > Accounts).
 
 ```bash
 ./build.sh
 open ~/Applications/SnapCraft.app
 ```
 
-Setelah app terbuka:
+Once the app is open:
 
-1. Beri izin di **System Settings > Privacy & Security > Screen & System Audio
-   Recording**, lalu buka ulang SnapCraft. Izin Accessibility tidak diperlukan.
-2. Matikan pintasan bawaan di **System Settings > Keyboard > Keyboard Shortcuts >
-   Screenshots** supaya tidak bentrok.
+1. Grant access in **System Settings > Privacy & Security > Screen & System Audio
+   Recording**, then reopen SnapCraft. Accessibility access is not required.
+2. Turn off the built-in shortcuts in **System Settings > Keyboard > Keyboard
+   Shortcuts > Screenshots** so they don't conflict.
 
-## Hotkey
+## Shortcuts
 
-| Tombol | Fungsi |
+| Keys | Action |
 |---|---|
-| ⇧⌘3 | Layar penuh (layar tempat kursor berada) |
-| ⇧⌘4 | Area; Spasi untuk pindah ke window |
-| ⇧⌘5 | Toolbar capture dan rekam; Tab ganti mode, S scroll, T teks, R rekam |
-| ⇧⌘6 | Ambil teks (OCR) dari area ke clipboard, tanpa internet |
-| ⇧⌘7 | Scrolling capture: pilih area, scroll ke bawah, tekan lagi untuk selesai |
-| ⇧⌘5 saat merekam | Hentikan rekaman (jeda ada di kontrol notch) |
-| Esc | Batal |
+| ⇧⌘3 | Capture the full screen (the display under the pointer) |
+| ⇧⌘4 | Capture an area; press Space to switch to window mode |
+| ⇧⌘5 | Open the capture toolbar; Tab changes mode, S scroll, T text, R record |
+| ⇧⌘6 | Copy text (OCR) from an area to the clipboard |
+| ⇧⌘7 | Scrolling capture: select an area, scroll down, press again to finish |
+| ⇧⌘5 while recording | Stop recording (pause is in the notch controls) |
+| Esc | Cancel the selection |
 
-Semuanya bisa diubah di Settings.
+All global shortcuts can be changed in Settings.
 
-## Lokasi hasil
+## Where captures are saved
 
-| Jenis | Folder default |
+| Type | Default folder |
 |---|---|
-| Screenshot | `~/Pictures/SnapCraft/` |
-| Scrolling capture | `~/Pictures/SnapCraft/Scroll/` |
-| Rekaman | `~/Movies/SnapCraft/` |
+| Screenshots | `~/Pictures/SnapCraft/` |
+| Scrolling captures | `~/Pictures/SnapCraft/Scroll/` |
+| Recordings | `~/Movies/SnapCraft/` |
 
-Nama file berisi tanggal dan jam. Folder dan format nama bisa diubah di
-Settings > Penyimpanan.
+File names contain the date and time. You can change the folders and the naming
+format in Settings > Storage.
 
 ## Scrolling capture
 
-Pilih hanya bagian yang bergerak, tanpa sidebar, lalu scroll ke bawah. Jika notch
-menampilkan "Terlalu cepat", scroll balik sedikit sampai peringatannya hilang.
+Select only the part that moves, without any sidebar, then scroll down. If the
+notch warns that you are scrolling too fast, scroll back a little
+until the warning disappears.
 
-## Panel hasil
+## Capture panel
 
-Klik thumbnail untuk preview, seret untuk menyalin ke app lain. Tahan Option
-saat menekan Simpan untuk memilih folder lain. **Edit** membuka editor,
-**Teks** menyalin tulisan di dalam gambar.
+Click a thumbnail to preview it, or drag it into another app. Hold Option while
+clicking Save to choose a different folder. **Edit** opens the editor,
+and **Text** copies the text found in the image.
 
-Pilih **Buka Panel Hasil** dari menu untuk memakai keyboard:
+To use the panel from the keyboard, choose **Open Capture Panel** from the menu bar:
 
-| Tombol | Fungsi | Tombol | Fungsi |
+| Key | Action | Key | Action |
 |---|---|---|---|
-| ←/→ | Pilih hasil | ⌘T | Salin teks |
-| Return | Salin gambar | ⌫ | Hapus |
-| ⌘S | Simpan | ⌥⌫ | Bersihkan semua |
-| ⌘E | Edit | Esc | Tutup |
+| ←/→ | Select a capture | ⌘T | Copy text |
+| Return | Copy image | ⌫ | Delete |
+| ⌘S | Save | ⌥⌫ | Clear all |
+| ⌘E | Edit | Esc | Close |
 
 ## Editor
 
-| Tombol | Alat | Tombol | Alat |
+| Key | Tool | Key | Tool |
 |---|---|---|---|
-| V | Pilih | H | Stabilo |
-| A | Panah | N | Nomor |
-| L | Garis | B | Blur |
-| R | Kotak | X | Tutup (blok solid) |
-| O | Elips | C | Potong |
-| T | Teks | | |
+| V | Select | H | Highlighter |
+| A | Arrow | N | Numbered step |
+| L | Line | B | Blur |
+| R | Rectangle | X | Redact (solid block) |
+| O | Ellipse | C | Crop |
+| T | Text | | |
 
-Shift saat menyeret: persegi atau sudut 45 derajat. ⌘Z dan ⇧⌘Z untuk urungkan
-dan ulangi, ⌘C salin, ⌘S simpan sebagai hasil baru. Untuk data rahasia pakai
-**Tutup**, karena blur masih menyisakan bentuk kasar.
+Hold Shift while dragging for squares or 45-degree angles. Use ⌘Z and ⇧⌘Z to undo
+and redo, ⌘C to copy, and ⌘S to save as a new capture. For sensitive data, use
+**Redact**, because blur still leaves rough shapes visible.
 
-## Pengembangan
+## Development
 
-| Perintah | Fungsi |
+| Command | Purpose |
 |---|---|
-| `./build.sh` | Test, build, dan pasang ke `~/Applications` |
-| `swift test` | Test saja |
-| `swift scripts/make-icon.swift` | Buat ulang `Resources/AppIcon.icns` |
+| `./build.sh` | Test, build, and install to `~/Applications` |
+| `swift test` | Run the tests only |
+| `swift scripts/make-icon.swift` | Regenerate `Resources/AppIcon.icns` |
 
-- `Sources/SnapCore`: logika tanpa UI, dengan unit test.
-- `Sources/SnapCraft`: app (SwiftUI dan AppKit).
-- `Sources/COnnx`: penghubung ke ONNX Runtime.
-- [docs/SPEC.md](docs/SPEC.md): kebutuhan. [docs/PLAN.md](docs/PLAN.md): status dan keputusan teknis.
+- `Sources/SnapCore`: UI-free logic, covered by unit tests.
+- `Sources/SnapCraft`: the app (SwiftUI and AppKit).
+- `Sources/COnnx`: bridge to ONNX Runtime.
+- [docs/SPEC.md](docs/SPEC.md): requirements. [docs/PLAN.md](docs/PLAN.md): status and
+  technical decisions. Both are in Indonesian.
 
-## Lisensi dan kredit
+## License and credits
 
-SnapCraft memakai [lisensi MIT](LICENSE).
+SnapCraft is released under the [MIT License](LICENSE).
 
-OCR memakai PP-OCRv6 dari RapidOCR (Apache 2.0) dan ONNX Runtime (MIT). Lisensinya
-ada di [Resources/OCR/Licenses](Resources/OCR/Licenses).
+OCR uses PP-OCRv6 from RapidOCR (Apache 2.0) and ONNX Runtime (MIT). Their licenses
+are in [Resources/OCR/Licenses](Resources/OCR/Licenses).

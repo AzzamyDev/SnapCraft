@@ -15,6 +15,7 @@ nama harus orisinal, jangan meniru app lain.
 1. Menu bar app
    - Tanpa ikon Dock. Menu berisi semua mode capture, buka folder, Settings, dan Quit.
    - Opsi buka otomatis saat login.
+   - Bahasa tampilan: ikuti sistem (default), Indonesia, atau Inggris.
 
 2. Pengganti screenshot bawaan macOS
    - Default hotkey, semuanya bisa diubah di Settings:

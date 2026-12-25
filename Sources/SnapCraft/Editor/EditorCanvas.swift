@@ -54,7 +54,7 @@ final class EditorCanvasView: NSView, NSTextViewDelegate {
         model.finishText = { [weak self] in self?.endText() }
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Kanvas gambar")
+        setAccessibilityLabel(L("Kanvas gambar"))
     }
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
@@ -360,7 +360,7 @@ final class InlineTextView: NSTextView {
         isAutomaticDashSubstitutionEnabled = false
         isAutomaticSpellingCorrectionEnabled = false
         isAutomaticTextReplacementEnabled = false
-        setAccessibilityLabel("Teks anotasi")
+        setAccessibilityLabel(L("Teks anotasi"))
     }
 
     /// Color picker mengirim ini ke kotak ketik; warna sudah diatur lewat EditorModel.

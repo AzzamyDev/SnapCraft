@@ -6,17 +6,17 @@ enum EditorTool: CaseIterable {
 
     var title: String {
         switch self {
-        case .select: return "Pilih"
-        case .arrow: return "Panah"
-        case .line: return "Garis"
-        case .rect: return "Kotak"
-        case .ellipse: return "Elips"
-        case .text: return "Teks"
-        case .highlight: return "Stabilo"
-        case .step: return "Nomor"
+        case .select: return L("Pilih")
+        case .arrow: return L("Panah")
+        case .line: return L("Garis")
+        case .rect: return L("Kotak")
+        case .ellipse: return L("Elips")
+        case .text: return L("Teks")
+        case .highlight: return L("Stabilo")
+        case .step: return L("Nomor")
         case .blur: return "Blur"
-        case .redact: return "Tutup"
-        case .crop: return "Potong"
+        case .redact: return L("Tutup")
+        case .crop: return L("Potong")
         }
     }
 
@@ -55,8 +55,8 @@ enum EditorTool: CaseIterable {
     var help: String {
         let extra: String
         switch self {
-        case .blur: extra = ". Untuk data rahasia, Tutup lebih aman"
-        case .redact: extra = " data rahasia dengan blok solid"
+        case .blur: extra = L(". Untuk data rahasia, Tutup lebih aman")
+        case .redact: extra = L(" data rahasia dengan blok solid")
         default: extra = ""
         }
         return "\(title)\(extra) (\(key.uppercased()))"
@@ -97,6 +97,7 @@ final class EditorModel {
     /// Diisi kanvas: tutup kotak ketik dan masukkan teksnya ke dokumen.
     @ObservationIgnored var finishText: () -> Void = {}
 
+    /// Nama warna diterjemahkan saat ditampilkan.
     static let swatches: [(InkColor, String)] = [(.red, "Merah"), (.yellow, "Kuning"), (.blue, "Biru"), (.white, "Putih"), (.black, "Hitam")]
 
     init(base: CGImage, unit: CGFloat) {

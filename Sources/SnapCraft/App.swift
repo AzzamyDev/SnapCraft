@@ -7,6 +7,7 @@ enum SnapCraftApp {
     @MainActor private static let delegate = AppDelegate()
 
     @MainActor static func main() {
+        LanguagePreference.applySaved()
         OCRHelper.runIfRequested()
         let app = NSApplication.shared
         app.delegate = delegate
@@ -24,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var recorder: RecordingController!
     private var scroller: ScrollController!
     private let recordingPreferences = RecordingPreferences()
+    private let language = LanguagePreference()
     private let menu = NSMenu()
     private let toast = NotchToast()
     private var clock: Timer?
@@ -44,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         editor.onSaved = { [weak self] id, display in self?.panel.present(id, on: display) }
         panel.onEdit = { [weak self] in self?.editor.open($0) }
         panel.onCleared = { [weak self] trashed, display in
-            self?.toast.show("Panel dibersihkan", detail: trashed == 0 ? "File yang tersimpan tetap di foldernya." : "\(trashed) hasil yang belum disimpan ada di Trash.",
+            self?.toast.show(L("Panel dibersihkan"), detail: trashed == 0 ? L("File yang tersimpan tetap di foldernya.") : L("\(trashed) hasil yang belum disimpan ada di Trash."),
                              symbol: "checkmark.circle.fill", on: display)
         }
         recorder = RecordingController(store: store, preferences: recordingPreferences)
@@ -63,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         toast.recordingBar = { [weak self] in self?.recorder.bar }
         toast.onVisibleChange = { [weak self] in self?.updateNotch() }
         capture.onSlowText = { [weak self] in
-            self?.toast.show("Membaca teks", detail: "Area besar butuh beberapa detik.", symbol: "text.viewfinder", on: $0, stays: true)
+            self?.toast.show(L("Membaca teks"), detail: L("Area besar butuh beberapa detik."), symbol: "text.viewfinder", on: $0, stays: true)
         }
         capture.onText = { [weak self] in self?.showText($0, on: $1) }
         capture.onRecord = { [weak self] in self?.recorder.start($0, app: $1, display: $2) }
@@ -71,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             self?.toast.hide()
             self?.panel.present(id, on: display)
             NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
-                                 userInfo: [.announcement: "Screenshot masuk ke panel", .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+                                 userInfo: [.announcement: L("Screenshot masuk ke panel"), .priority: NSAccessibilityPriorityLevel.medium.rawValue])
         }
         model = AppModel { [weak self] in self?.perform($0) }
         NSApp.mainMenu = makeMainMenu()
@@ -132,11 +134,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         switch result {
         case .failure(let error):
             toast.hide()
-            ErrorAlert.show("Teks gagal dibaca", error.localizedDescription)
-        case .success(""): toast.show("Tidak ada teks", detail: "Clipboard tidak diubah.", symbol: "text.viewfinder", on: display)
+            ErrorAlert.show(L("Teks gagal dibaca"), error.localizedDescription)
+        case .success(""): toast.show(L("Tidak ada teks"), detail: L("Clipboard tidak diubah."), symbol: "text.viewfinder", on: display)
         case .success(let text):
-            guard TextRecognizer.copy(text) else { toast.hide(); ErrorAlert.show("Teks gagal disalin", "Clipboard menolak teksnya. Coba lagi."); return }
-            toast.show("Teks disalin", detail: TextLayout.summary(text), symbol: "checkmark.circle.fill", on: display)
+            guard TextRecognizer.copy(text) else { toast.hide(); ErrorAlert.show(L("Teks gagal disalin"), L("Clipboard menolak teksnya. Coba lagi.")); return }
+            toast.show(L("Teks disalin"), detail: TextLayout.summary(text), symbol: "checkmark.circle.fill", on: display)
         }
     }
 
@@ -145,35 +147,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         if scroller.isActive {
-            add("Selesaikan Scroll", #selector(captureScroll), to: menu, combo: model.hotKeys[.scroll])
-            add("Batalkan Scroll", #selector(cancelScroll), to: menu)
+            add(L("Selesaikan Scroll"), #selector(captureScroll), to: menu, combo: model.hotKeys[.scroll])
+            add(L("Batalkan Scroll"), #selector(cancelScroll), to: menu)
             return
         }
-        add("Ambil Area", #selector(captureArea), to: menu, combo: model.hotKeys[.area])
-        add("Ambil Window", #selector(captureWindow), to: menu)
-        add("Ambil Layar Penuh", #selector(captureFull), to: menu, combo: model.hotKeys[.fullScreen])
-        if !recorder.isActive { add("Ambil Scroll", #selector(captureScroll), to: menu, combo: model.hotKeys[.scroll]) }
-        add("Ambil Teks", #selector(captureText), to: menu, combo: model.hotKeys[.text])
+        add(L("Ambil Area"), #selector(captureArea), to: menu, combo: model.hotKeys[.area])
+        add(L("Ambil Window"), #selector(captureWindow), to: menu)
+        add(L("Ambil Layar Penuh"), #selector(captureFull), to: menu, combo: model.hotKeys[.fullScreen])
+        if !recorder.isActive { add(L("Ambil Scroll"), #selector(captureScroll), to: menu, combo: model.hotKeys[.scroll]) }
+        add(L("Ambil Teks"), #selector(captureText), to: menu, combo: model.hotKeys[.text])
         menu.addItem(.separator())
         if recorder.isActive {
-            if recorder.canTogglePause { add(recorder.isPaused ? "Lanjutkan Rekaman" : "Jeda Rekaman", #selector(togglePause), to: menu) }
-            add("Hentikan Rekaman", #selector(stopRecording), to: menu, combo: model.hotKeys[.toolbar])
+            if recorder.canTogglePause { add(recorder.isPaused ? L("Lanjutkan Rekaman") : L("Jeda Rekaman"), #selector(togglePause), to: menu) }
+            add(L("Hentikan Rekaman"), #selector(stopRecording), to: menu, combo: model.hotKeys[.toolbar])
         } else {
-            add("Rekam Area", #selector(recordArea), to: menu)
-            add("Rekam Window", #selector(recordWindow), to: menu)
-            add("Rekam Layar Penuh", #selector(recordFull), to: menu)
+            add(L("Rekam Area"), #selector(recordArea), to: menu)
+            add(L("Rekam Window"), #selector(recordWindow), to: menu)
+            add(L("Rekam Layar Penuh"), #selector(recordFull), to: menu)
             menu.addItem(.separator())
-            add("Toolbar Capture", #selector(captureToolbar), to: menu, combo: model.hotKeys[.toolbar])
+            add(L("Toolbar Capture"), #selector(captureToolbar), to: menu, combo: model.hotKeys[.toolbar])
         }
         if !store.shots.isEmpty || store.lastSaved != nil { menu.addItem(.separator()) }
-        if !store.shots.isEmpty, !recorder.isActive { add("Buka Panel Hasil", #selector(openPanel), to: menu) }
+        if !store.shots.isEmpty, !recorder.isActive { add(L("Buka Panel Hasil"), #selector(openPanel), to: menu) }
         if store.lastSaved != nil {
-            add("Tampilkan Hasil Terakhir di Finder", #selector(revealLast), to: menu)
+            add(L("Tampilkan Hasil Terakhir di Finder"), #selector(revealLast), to: menu)
         }
         menu.addItem(.separator())
-        add("Buka Folder Screenshot", #selector(openShotFolder), to: menu)
-        add("Buka Folder Rekaman", #selector(openVideoFolder), to: menu)
-        add("Buka Folder Scroll", #selector(openScrollFolder), to: menu)
+        add(L("Buka Folder Screenshot"), #selector(openShotFolder), to: menu)
+        add(L("Buka Folder Rekaman"), #selector(openVideoFolder), to: menu)
+        add(L("Buka Folder Scroll"), #selector(openScrollFolder), to: menu)
         menu.addItem(.separator())
         add("Settings…", #selector(openSettings), to: menu, combo: KeyCombo(keyCode: 43, modifiers: .command, key: ","))
         let quit = menu.addItem(withTitle: "Quit SnapCraft", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -196,7 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     /// Tidak terlihat karena app tanpa ikon Dock, tetapi membuat pintasan ⌘ bekerja di Settings dan editor.
     private func makeMainMenu() -> NSMenu {
         let submenu = NSMenu()
-        submenu.addItem(withTitle: "Simpan", action: #selector(EditorCanvasView.saveDocument(_:)), keyEquivalent: "s")
+        submenu.addItem(withTitle: L("Simpan"), action: #selector(EditorCanvasView.saveDocument(_:)), keyEquivalent: "s")
         submenu.addItem(withTitle: "Tutup", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         submenu.addItem(withTitle: "Quit SnapCraft", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let main = NSMenu(), item = NSMenuItem()
@@ -204,12 +206,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         main.addItem(item)
 
         let edit = NSMenu(), editItem = NSMenuItem()
-        edit.addItem(withTitle: "Urungkan", action: #selector(EditorCanvasView.undo(_:)), keyEquivalent: "z")
-        edit.addItem(withTitle: "Ulangi", action: #selector(EditorCanvasView.redo(_:)), keyEquivalent: "z").keyEquivalentModifierMask = [.command, .shift]
+        edit.addItem(withTitle: L("Urungkan"), action: #selector(EditorCanvasView.undo(_:)), keyEquivalent: "z")
+        edit.addItem(withTitle: L("Ulangi"), action: #selector(EditorCanvasView.redo(_:)), keyEquivalent: "z").keyEquivalentModifierMask = [.command, .shift]
         edit.addItem(withTitle: "Potong", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Salin", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Tempel", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Pilih Semua", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: L("Salin"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("Tempel"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("Pilih Semua"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
         return main
@@ -257,10 +259,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         button.target = self
         button.action = #selector(statusClicked)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        button.image = NSImage(systemSymbolName: recorder.isPaused ? "pause.circle.fill" : "stop.circle.fill", accessibilityDescription: "Hentikan rekaman")
+        button.image = NSImage(systemSymbolName: recorder.isPaused ? "pause.circle.fill" : "stop.circle.fill", accessibilityDescription: L("Hentikan rekaman"))
         button.imagePosition = .imageLeading
         button.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .medium)
-        button.toolTip = "Klik untuk berhenti merekam"
+        button.toolTip = L("Klik untuk berhenti merekam")
         tick()
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
         RunLoop.main.add(timer, forMode: .common)
@@ -286,7 +288,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private func showSettings() {
         if settingsWindow == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model, store: store, preferences: preferences, recording: recordingPreferences)))
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model, store: store, preferences: preferences, recording: recordingPreferences, language: language)))
             window.title = "Settings SnapCraft"
             window.titleVisibility = .hidden
             window.titlebarAppearsTransparent = true

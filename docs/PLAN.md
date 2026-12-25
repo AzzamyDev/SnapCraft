@@ -22,6 +22,7 @@
 | Fase 5: OCR | Selesai, dikonfirmasi user |
 | Penyambung scroll (`Stitcher`) | Selesai, ada test |
 | Fase 6: scrolling capture | Selesai, dikonfirmasi user |
+| Pilihan bahasa Indonesia dan Inggris | Selesai, menunggu cek manual |
 
 ## Fase
 0. Jalankan `./build.sh`, perbaiki error kompilasi, semua test lolos.
@@ -112,6 +113,15 @@
   editor; OCR membacanya per ubin 2400 px.
 - Beberapa proses yang memakai ScreenCaptureKit bersamaan saling memutus stream,
   jadi test yang memakai layar harus berurutan dan dalam build release.
+
+## Keputusan bahasa
+- Teks ditulis dalam bahasa Indonesia di kode dan dibungkus `L("…")`; teks itu juga
+  kunci terjemahannya di `SnapCore/English.swift`. Test gagal jika ada `L("…")`
+  yang belum diterjemahkan.
+- Default mengikuti macOS: Indonesia jika bahasa utamanya Indonesia, selain itu Inggris.
+- Label hasil disimpan dalam bahasa Indonesia dan diterjemahkan saat ditampilkan
+  (`L(stored:)`), jadi hasil lama ikut berganti bahasa.
+- Pesan error dan dialog milik macOS tetap mengikuti bahasa sistem.
 
 ## Catatan teknis
 - Koordinat: view overlay dibuat `isFlipped`, sehingga kotak seleksi lokal bisa

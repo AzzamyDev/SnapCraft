@@ -87,19 +87,19 @@ final class ScrollController {
                     if self.rows != rows { self.rows = rows }
                     self.isLost = isLost
                 case .full:
-                    notes.append("Batas panjang tercapai. Lanjutkan sisanya sebagai capture baru.")
+                    notes.append(L("Batas panjang tercapai. Lanjutkan sisanya sebagai capture baru."))
                     if state == .running { close() }
                 case .interrupted(let error):
-                    if (error as? SCStreamError)?.code != .userStopped { notes.append("Berhenti lebih awal: \(error.localizedDescription)") }
+                    if (error as? SCStreamError)?.code != .userStopped { notes.append(L("Berhenti lebih awal: \(error.localizedDescription)")) }
                     if state == .running { close() }
                 }
             }
             if !isCancelled {
                 let outcome = try await session.finish()
-                if outcome.isLost { notes.append("Scroll terlalu cepat. Hanya bagian yang tersambung yang disimpan.") }
+                if outcome.isLost { notes.append(L("Scroll terlalu cepat. Hanya bagian yang tersambung yang disimpan.")) }
                 // Selesai ditekan sebelum frame pertama datang: tetap ambil satu layar.
                 if let done = outcome.image { image = done } else { image = try await ScreenCapturer.capture(target) }
-                if notes.isEmpty, let image, image.height <= max(firstRows, 1) || firstRows == 0 { notes.append("Tidak ada scroll yang terdeteksi, jadi hanya satu layar.") }
+                if notes.isEmpty, let image, image.height <= max(firstRows, 1) || firstRows == 0 { notes.append(L("Tidak ada scroll yang terdeteksi, jadi hanya satu layar.")) }
             }
         } catch {
             await session.stop()
@@ -124,7 +124,7 @@ final class ScrollController {
         if let stored { onStored(stored, display) }
         guard let failure, !isCancelled else { return }
         if (failure as? SCStreamError)?.code == .userDeclined { onNeedsPermission() } else {
-            ErrorAlert.show("Scrolling capture gagal", failure.localizedDescription)
+            ErrorAlert.show(L("Scrolling capture gagal"), failure.localizedDescription)
         }
     }
 
@@ -132,13 +132,13 @@ final class ScrollController {
         frame?.contentView?.layer?.borderColor = (isLost ? Theme.recording : Theme.accent).cgColor
         guard isLost else { return }
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
-                             userInfo: [.announcement: "Terlalu cepat. Scroll balik sedikit.", .priority: NSAccessibilityPriorityLevel.high.rawValue])
+                             userInfo: [.announcement: L("Terlalu cepat. Scroll balik sedikit."), .priority: NSAccessibilityPriorityLevel.high.rawValue])
     }
 
     private func placeBar() {
         guard let screen = NSScreen.screens.first(where: { $0.displayID == display }) ?? NSScreen.main else { return }
         bar?.orderOut(nil)
-        bar = NotchBarPanel(ScrollBar(scroller: self, layout: screen.notchLayout), frame: screen.notchLayout.scrollFrame, title: "Kontrol scrolling capture")
+        bar = NotchBarPanel(ScrollBar(scroller: self, layout: screen.notchLayout), frame: screen.notchLayout.scrollFrame, title: L("Kontrol scrolling capture"))
         bar?.orderFrontRegardless()
     }
 

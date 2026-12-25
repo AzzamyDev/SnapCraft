@@ -17,10 +17,10 @@ struct RecordingBar: View {
         HStack(spacing: 6) {
             status
             Spacer(minLength: layout.notchWidth)
-            button(isPaused ? "play.fill" : "pause.fill", isPaused ? "Lanjut" : "Jeda", fill: .white.opacity(0.18)) { recorder.togglePause() }
+            button(isPaused ? "play.fill" : "pause.fill", isPaused ? L("Lanjut") : L("Jeda"), fill: .white.opacity(0.18)) { recorder.togglePause() }
                 .disabled(!recorder.canTogglePause)
                 .opacity(recorder.canTogglePause ? 1 : 0.4)
-            button("stop.fill", "Berhenti", fill: Color(nsColor: Theme.recording)) { recorder.stop() }
+            button("stop.fill", L("Berhenti"), fill: Color(nsColor: Theme.recording)) { recorder.stop() }
                 .disabled(isStopping)
                 .opacity(isStopping ? 0.4 : 1)
         }
@@ -50,10 +50,10 @@ struct RecordingBar: View {
 
     private var caption: String {
         switch recorder.state {
-        case .idle, .stopping: return "Menyimpan"
-        case .starting: return "Menyiapkan"
-        case .recording: return "Merekam"
-        case .pausing, .paused: return "Dijeda"
+        case .idle, .stopping: return L("Menyimpan")
+        case .starting: return L("Menyiapkan")
+        case .recording: return L("Merekam")
+        case .pausing, .paused: return L("Dijeda")
         }
     }
 

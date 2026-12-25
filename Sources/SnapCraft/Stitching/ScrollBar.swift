@@ -15,8 +15,8 @@ struct ScrollBar: View {
     private var isFinishing: Bool { scroller.state == .finishing }
 
     private var hint: String {
-        if isFinishing { return "Menyimpan" }
-        return scroller.isLost ? "Terlalu cepat. Scroll balik sedikit." : "Scroll ke bawah perlahan, lalu tekan centang."
+        if isFinishing { return L("Menyimpan") }
+        return scroller.isLost ? L("Terlalu cepat. Scroll balik sedikit.") : L("Scroll ke bawah perlahan, lalu tekan centang.")
     }
 
     var body: some View {
@@ -24,14 +24,14 @@ struct ScrollBar: View {
             HStack(spacing: 6) {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.up.and.down.text.horizontal").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(nsColor: Theme.accent))
-                    Text("\(scroller.rows) px").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    Text(verbatim: "\(scroller.rows.formatted(.number.locale(Localization.shared.locale))) px").font(.system(size: 12, weight: .semibold).monospacedDigit())
                 }
                 .fixedSize()
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Tinggi hasil \(scroller.rows) piksel")
+                .accessibilityLabel(L("Tinggi hasil \(scroller.rows) piksel"))
                 Spacer(minLength: layout.notchWidth)
-                button("xmark", "Batal", fill: .white.opacity(0.18), text: .white) { scroller.cancel() }
-                button("checkmark", "Selesai", fill: Color(nsColor: Theme.accent), text: Color(nsColor: Theme.onAccent)) { scroller.finish() }
+                button("xmark", L("Batal"), fill: .white.opacity(0.18), text: .white) { scroller.cancel() }
+                button("checkmark", L("Selesai"), fill: Color(nsColor: Theme.accent), text: Color(nsColor: Theme.onAccent)) { scroller.finish() }
             }
             .padding(.leading, 14).padding(.trailing, 12)
             .frame(height: layout.scrollFrame.height - NotchLayout.hintHeight)

@@ -11,8 +11,8 @@ public enum StoreError: LocalizedError {
     case tooManyNames
     public var errorDescription: String? {
         switch self {
-        case .folderMissing: return "Folder simpan tidak ditemukan."
-        case .tooManyNames: return "Terlalu banyak file dengan nama yang sama."
+        case .folderMissing: return L("Folder simpan tidak ditemukan.")
+        case .tooManyNames: return L("Terlalu banyak file dengan nama yang sama.")
         }
     }
 }

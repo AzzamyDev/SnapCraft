@@ -50,7 +50,7 @@ final class NotchToast {
 private final class ToastPanel: NSPanel {
     init(_ frame: CGRect) {
         super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        title = "Pemberitahuan SnapCraft"
+        title = L("Pemberitahuan SnapCraft")
         styleAsNotchOverlay()
         ignoresMouseEvents = true
     }

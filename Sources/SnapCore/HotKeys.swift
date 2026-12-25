@@ -22,7 +22,7 @@ public struct KeyCombo: Codable, Hashable, Sendable {
 
     public var display: String {
         let symbols: [(KeyModifiers, String)] = [(.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘")]
-        return symbols.filter { modifiers.contains($0.0) }.map(\.1).joined() + key
+        return symbols.filter { modifiers.contains($0.0) }.map(\.1).joined() + L(stored: key)
     }
 
     /// Tombol biasa tanpa ⌘, ⌥, atau ⌃ akan mengganggu pengetikan.
@@ -42,10 +42,10 @@ public enum HotKeyAction: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .fullScreen: return "Layar penuh"
-        case .area: return "Area atau window"
-        case .toolbar: return "Toolbar dan rekam"
-        case .text: return "Ambil teks"
+        case .fullScreen: return L("Layar penuh")
+        case .area: return L("Area atau window")
+        case .toolbar: return L("Toolbar dan rekam")
+        case .text: return L("Ambil teks")
         case .scroll: return "Scrolling capture"
         }
     }
@@ -67,8 +67,8 @@ public enum HotKeyError: LocalizedError, Equatable {
     case usedBy(HotKeyAction)
     public var errorDescription: String? {
         switch self {
-        case .needsModifier: return "Pintasan harus memakai ⌘, ⌥, atau ⌃."
-        case .usedBy(let action): return "Sudah dipakai untuk \(action.title)."
+        case .needsModifier: return L("Pintasan harus memakai ⌘, ⌥, atau ⌃.")
+        case .usedBy(let action): return L("Sudah dipakai untuk \(action.title).")
         }
     }
 }

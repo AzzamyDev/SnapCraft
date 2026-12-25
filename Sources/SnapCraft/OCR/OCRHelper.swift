@@ -11,10 +11,10 @@ enum OCRHelper {
     static func runIfRequested() {
         guard CommandLine.arguments.dropFirst().first == argument else { return }
         do {
-            guard let engine = PaddleOCR.bundled else { throw PaddleOCR.Failure("Model teks tidak ada di dalam app. Pasang ulang SnapCraft.") }
+            guard let engine = PaddleOCR.bundled else { throw PaddleOCR.Failure(L("Model teks tidak ada di dalam app. Pasang ulang SnapCraft.")) }
             let data = try FileHandle.standardInput.readToEnd() ?? Data()
             guard let source = CGImageSourceCreateWithData(data as CFData, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-                throw PaddleOCR.Failure("Gambar tidak bisa dibaca.")
+                throw PaddleOCR.Failure(L("Gambar tidak bisa dibaca."))
             }
             let text = TextLayout.join(TextLayout.readingOrder(try engine.recognize(image)))
             try FileHandle.standardOutput.write(contentsOf: Data(text.utf8))
@@ -47,7 +47,7 @@ enum OCRHelper {
         let message = try errors.fileHandleForReading.readToEnd() ?? Data()
         process.waitUntilExit()
         guard process.terminationReason == .exit, process.terminationStatus == 0 else {
-            throw PaddleOCR.Failure(message.isEmpty ? "Proses pembaca teks berhenti mendadak." : String(decoding: message, as: UTF8.self))
+            throw PaddleOCR.Failure(message.isEmpty ? L("Proses pembaca teks berhenti mendadak.") : String(decoding: message, as: UTF8.self))
         }
         return String(decoding: text, as: UTF8.self)
     }

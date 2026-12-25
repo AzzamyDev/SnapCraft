@@ -48,7 +48,7 @@ struct PaddleOCR {
         var boxes: [CGRect] = [], top = 0
         while true {
             let bottom = min(image.height, top + Self.tileHeight), isLast = bottom == image.height
-            guard let tile = image.cropping(to: CGRect(x: 0, y: top, width: image.width, height: bottom - top)) else { throw Failure("Gambar tidak bisa dibaca.") }
+            guard let tile = image.cropping(to: CGRect(x: 0, y: top, width: image.width, height: bottom - top)) else { throw Failure(L("Gambar tidak bisa dibaca.")) }
             let half = CGFloat(Self.tileOverlap / 2)
             let low = top == 0 ? 0 : CGFloat(top) + half, high = isLast ? CGFloat(bottom) + 1 : CGFloat(bottom) - half
             boxes += try detect(tile).map { $0.offsetBy(dx: 0, dy: CGFloat(top)) }.filter { $0.midY >= low && $0.midY < high }
@@ -75,7 +75,7 @@ struct PaddleOCR {
         let model = try Model(library: library, url: folder.appending(path: "det.onnx"))
         let output = try model.run(&input, [1, 3, height, width])
         defer { output.free() }
-        guard output.shape.count == 4, output.shape[2] == height, output.shape[3] == width else { throw Failure("Hasil pencarian teks tidak dikenal.") }
+        guard output.shape.count == 4, output.shape[2] == height, output.shape[3] == width else { throw Failure(L("Hasil pencarian teks tidak dikenal.")) }
         let bounds = CGRect(x: 0, y: 0, width: w, height: h)
         return TextDetection.boxes(output.values, width: width, height: height).map { box in
             CGRect(x: box.minX / sx - origin.x, y: box.minY / sy - origin.y, width: box.width / sx, height: box.height / sy).intersection(bounds)
@@ -95,7 +95,7 @@ struct PaddleOCR {
         }
         let output = try model.run(&input, [boxes.count, 3, height, width])
         defer { output.free() }
-        guard output.shape.count == 3, output.shape[0] == boxes.count, output.shape[2] >= keys.count + 1 else { throw Failure("Hasil pembacaan teks tidak dikenal.") }
+        guard output.shape.count == 3, output.shape[0] == boxes.count, output.shape[2] >= keys.count + 1 else { throw Failure(L("Hasil pembacaan teks tidak dikenal.")) }
         let steps = output.shape[1], classes = output.shape[2]
         return boxes.enumerated().compactMap { i, box in
             let part = UnsafeBufferPointer(rebasing: output.values[(i * steps * classes)..<((i + 1) * steps * classes)])
@@ -112,7 +112,7 @@ struct PaddleOCR {
         let (w, h) = canvas
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
-                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw Failure("Memori tidak cukup untuk membaca gambar ini.") }
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw Failure(L("Memori tidak cukup untuk membaca gambar ini.")) }
         context.interpolationQuality = .high
         context.setFillColor(CGColor(gray: 1, alpha: 1))
         context.fill(CGRect(x: 0, y: 0, width: w, height: h))
@@ -124,7 +124,7 @@ struct PaddleOCR {
             context.draw(corner, in: CGRect(x: 0, y: 0, width: w, height: h))
         }
         context.draw(image, in: place)
-        guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { throw Failure("Gambar tidak bisa dibaca.") }
+        guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { throw Failure(L("Gambar tidak bisa dibaca.")) }
         let plane = stride * h
         tensor.withUnsafeMutableBufferPointer { out in
             for y in 0..<h {
@@ -151,7 +151,7 @@ struct PaddleOCR {
 
         init(library: URL, url: URL) throws {
             var error = [CChar](repeating: 0, count: 512)
-            guard let handle = conx_open(library.path, url.path, &error, 512) else { throw Failure("Model teks tidak bisa dimuat: \(Self.text(error))") }
+            guard let handle = conx_open(library.path, url.path, &error, 512) else { throw Failure(L("Model teks tidak bisa dimuat: \(Self.text(error))")) }
             self.handle = handle
         }
 
@@ -161,7 +161,7 @@ struct PaddleOCR {
             var error = [CChar](repeating: 0, count: 512), output: UnsafeMutablePointer<Float>?
             var dims = [Int64](repeating: 0, count: 4), rank: Int32 = 0
             guard conx_run(handle, &input, shape.map(Int64.init), Int32(shape.count), &output, &dims, &rank, &error, 512) == 0, let output else {
-                throw Failure("Teks gagal dibaca: \(Self.text(error))")
+                throw Failure(L("Teks gagal dibaca: \(Self.text(error))"))
             }
             let size = dims.prefix(Int(rank)).map(Int.init)
             return Output(values: UnsafeBufferPointer(start: output, count: size.reduce(1, *)), shape: size)
