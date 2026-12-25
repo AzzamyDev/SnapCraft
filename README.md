@@ -126,6 +126,7 @@ and redo, ⌘C to copy, and ⌘S to save as a new capture. For sensitive data, u
 |---|---|
 | `./build.sh` | Test, build, and install to `~/Applications` |
 | `swift test` | Run the tests only |
+| `./scripts/make-dmg.sh` | Build a shareable DMG in `dist/` |
 | `swift scripts/make-icon.swift` | Regenerate `Resources/AppIcon.icns` |
 
 - `Sources/SnapCore`: UI-free logic, covered by unit tests.

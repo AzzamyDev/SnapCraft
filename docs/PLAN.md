@@ -22,7 +22,7 @@
 | Fase 5: OCR | Selesai, dikonfirmasi user |
 | Penyambung scroll (`Stitcher`) | Selesai, ada test |
 | Fase 6: scrolling capture | Selesai, dikonfirmasi user |
-| Pilihan bahasa Indonesia dan Inggris | Selesai, menunggu cek manual |
+| Pilihan bahasa Indonesia dan Inggris | Selesai, dikonfirmasi user |
 
 ## Fase
 0. Jalankan `./build.sh`, perbaiki error kompilasi, semua test lolos.
