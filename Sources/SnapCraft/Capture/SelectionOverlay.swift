@@ -36,6 +36,8 @@ final class SelectionOverlay {
             panel.contentView = view
             panel.onKey = { [weak self] in self?.handleKey($0) ?? false }
             panel.orderFrontRegardless()
+            // Harus sama dengan panel notch, supaya overlay tetap di atasnya.
+            NotchSpace.join(panel)
             panels.append(panel)
         }
         let active = panels.first { ($0.contentView as? OverlayView)?.displayID == activeDisplay } ?? panels.first

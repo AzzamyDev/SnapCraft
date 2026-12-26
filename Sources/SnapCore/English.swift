@@ -23,6 +23,7 @@ enum English {
         "Rekaman": "Recording",
         "Penyimpanan": "Storage",
         "Bahasa": "Language",
+        "Versi %@": "Version %@",
         "Ikuti sistem": "Match system",
         "Gantikan screenshot bawaan macOS": "Replace the built-in macOS screenshots",
         "Matikan dulu pintasan bawaan supaya tombol yang biasa Anda pakai membuka SnapCraft.": "Turn off the built-in shortcuts first so your usual keys open SnapCraft.",

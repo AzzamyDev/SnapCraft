@@ -28,6 +28,7 @@ final class NotchToast {
         panel.contentView = host
         panel.setFrame(frame, display: false)
         panel.orderFrontRegardless()
+        NotchSpace.join(panel)
         bar?.orderFrontRegardless()
         self.panel = panel
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,

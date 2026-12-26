@@ -11,6 +11,13 @@ struct SettingsView: View {
     @Bindable var language: LanguagePreference
     @State var page = Page.general
 
+    /// Misalnya "0.2.0 (12)". Kosong jika dijalankan di luar bundle app.
+    private static let version: String? = {
+        let info = Bundle.main.infoDictionary
+        guard let short = info?["CFBundleShortVersionString"] as? String, let build = info?["CFBundleVersion"] as? String else { return nil }
+        return "\(short) (\(build))"
+    }()
+
     var body: some View {
         VStack(spacing: 20) {
             Picker(L("Halaman"), selection: $page) {
@@ -79,6 +86,9 @@ struct SettingsView: View {
                     Text(L("Perlu disetujui di System Settings, bagian Login Items.")).foregroundStyle(.secondary)
                     Button(L("Buka Login Items")) { SMAppService.openSystemSettingsLoginItems() }
                 }
+            }
+            if let version = Self.version {
+                Text(L("Versi \(version)")).font(.system(size: 12)).foregroundStyle(.secondary).textSelection(.enabled)
             }
         }
         .task {

@@ -248,6 +248,7 @@ final class RecordingController {
         bar?.orderOut(nil)
         bar = NotchBarPanel(RecordingBar(recorder: self, layout: screen.notchLayout), frame: screen.notchLayout.recordingFrame, title: L("Kontrol rekaman"))
         bar?.orderFrontRegardless()
+        if let bar { NotchSpace.join(bar) }
     }
 
     @objc private func screensChanged() { if bar != nil { placeBar() } }

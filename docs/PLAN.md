@@ -124,6 +124,11 @@
 - Pesan error dan dialog milik macOS tetap mengikuti bahasa sistem.
 
 ## Catatan teknis
+- Versi ada di file `VERSION`; nomor build = jumlah commit git. `build.sh` menulis
+  keduanya ke Info.plist, dan nama DMG mengikuti versinya.
+- Isi notch dan overlay seleksi ditaruh di Space sendiri (`NotchSpace`), karena
+  `.canJoinAllSpaces` ikut terseret saat Space digeser. Levelnya 1, di bawah
+  layar kunci. Fungsinya tidak didokumentasikan Apple; ada cadangannya.
 - Koordinat: view overlay dibuat `isFlipped`, sehingga kotak seleksi lokal bisa
   langsung dipakai sebagai `SCStreamConfiguration.sourceRect`.
 - Hotkey global: Carbon `RegisterEventHotKey`, tanpa izin Accessibility.

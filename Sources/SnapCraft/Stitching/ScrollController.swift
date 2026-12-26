@@ -140,6 +140,7 @@ final class ScrollController {
         bar?.orderOut(nil)
         bar = NotchBarPanel(ScrollBar(scroller: self, layout: screen.notchLayout), frame: screen.notchLayout.scrollFrame, title: L("Kontrol scrolling capture"))
         bar?.orderFrontRegardless()
+        if let bar { NotchSpace.join(bar) }
     }
 
     @objc private func screensChanged() { if bar != nil { placeBar() } }

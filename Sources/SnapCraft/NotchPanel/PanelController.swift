@@ -102,6 +102,7 @@ final class PanelController {
         guard !store.shots.isEmpty, !isSuspended, !isDismissed else { panel.orderOut(nil); return }
         panel.setFrame(state.layout.frame(open: open), display: true)
         panel.orderFrontRegardless()
+        NotchSpace.join(panel)
     }
 
     private func sync() {
@@ -262,6 +263,7 @@ final class PanelController {
                 // Kembalikan keyboard ke app yang aktif.
                 panel.orderOut(nil)
                 panel.orderFrontRegardless()
+        NotchSpace.join(panel)
             }
         case 49: togglePreview()
         case 123: step(-1)

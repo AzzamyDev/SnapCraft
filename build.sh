@@ -6,6 +6,10 @@ cd "$(dirname "$0")"
 if ! xcodebuild -version >/dev/null 2>&1; then
   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
+VERSION="$(tr -d '[:space:]' < VERSION)"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "File VERSION harus berformat 1.2.3, isinya: $VERSION"; exit 1; }
+# Nomor build = jumlah commit, jadi selalu naik. Di luar git: 0.
+BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 0)"
 swift test
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)/SnapCraft"
@@ -32,6 +36,7 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <key>LSUIElement</key><true/>
 </dict></plist>
 P
+/usr/libexec/PlistBuddy -c "Set CFBundleShortVersionString $VERSION" -c "Set CFBundleVersion $BUILD" "$APP/Contents/Info.plist"
 # Hapus dulu: menimpa binary yang sedang berjalan merusak tanda tangannya.
 rm -f "$APP/Contents/MacOS/SnapCraft"
 cp "$BIN" "$APP/Contents/MacOS/SnapCraft"
@@ -45,4 +50,4 @@ codesign --force --sign "$ID" "$APP/Contents/Frameworks/libonnxruntime.dylib"
 codesign --force --sign "$ID" "$APP"
 # Supaya Finder memuat ulang ikon.
 touch "$APP"
-echo "Selesai: $APP"
+echo "Selesai: $APP (versi $VERSION, build $BUILD)"
