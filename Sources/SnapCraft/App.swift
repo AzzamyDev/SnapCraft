@@ -9,6 +9,7 @@ enum SnapCraftApp {
     @MainActor static func main() {
         LanguagePreference.applySaved()
         OCRHelper.runIfRequested()
+        BackgroundCursor.allow()
         let app = NSApplication.shared
         app.delegate = delegate
         app.setActivationPolicy(.accessory)

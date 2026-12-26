@@ -88,7 +88,7 @@ final class PreviewController {
         root.layer?.masksToBounds = true
         let image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: L("Tutup preview"))!
             .withSymbolConfiguration(.init(pointSize: 20, weight: .semibold).applying(.init(paletteColors: [.white, .black.withAlphaComponent(0.7)])))!
-        let button = NSButton(image: image, target: self, action: #selector(closeClicked))
+        let button = PointerButton(image: image, target: self, action: #selector(closeClicked))
         button.isBordered = false
         button.toolTip = L("Tutup (Esc)")
         button.translatesAutoresizingMaskIntoConstraints = false

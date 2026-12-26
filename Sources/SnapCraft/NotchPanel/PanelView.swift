@@ -51,7 +51,7 @@ struct PanelView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).pointerCursor()
         .accessibilityLabel(L("Buka panel, \(store.shots.count) hasil"))
     }
 
@@ -69,7 +69,7 @@ struct PanelView: View {
                         }
                         .font(.system(size: 12)).foregroundStyle(.white.opacity(0.8)).frame(maxHeight: .infinity).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plain).pointerCursor()
                     .help(L("Kosongkan panel. File yang sudah tersimpan tidak dihapus; yang belum disimpan masuk Trash."))
                     .accessibilityHint(L("Kosongkan panel. File yang sudah tersimpan tidak dihapus"))
                 }
@@ -82,7 +82,15 @@ struct PanelView: View {
                     }
                     .font(.system(size: 12)).foregroundStyle(.white.opacity(0.8)).frame(maxHeight: .infinity).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plain).pointerCursor()
+                Button { controller.dismiss() } label: {
+                    Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white.opacity(0.8))
+                        .frame(width: 24).frame(maxHeight: .infinity).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).pointerCursor()
+                .padding(.leading, 6).padding(.trailing, -6)
+                .help(L("Tutup panel. Hasil tidak dihapus; buka lagi lewat menu SnapCraft."))
+                .accessibilityLabel(L("Tutup panel"))
             }
             .padding(.horizontal, 16)
             .frame(height: state.layout.headerHeight)
@@ -112,6 +120,7 @@ struct PanelView: View {
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: Theme.accent), lineWidth: selected ? 2.5 : 0))
+                            .pointerCursor()
                             .overlay(ThumbnailDrag(label: L("\(L(stored: shot.label)), \(shot.width) kali \(shot.height), \(ShotAge.text(from: shot.date, now: Date()))"),
                                                    isSelected: selected, image: store.thumbnails[shot.id], url: { store.dragURL(shot.id) },
                                                    onClick: { controller.click(shot.id) }, onDragging: { controller.dragging($0) }))
@@ -150,26 +159,26 @@ struct PanelView: View {
                 }
                 Spacer(minLength: 4)
                 Button { controller.copySelected() } label: { PanelLabel(state.justCopied ? L("Tersalin") : L("Salin"), state.justCopied ? "checkmark" : "doc.on.doc") }
-                    .buttonStyle(PanelButton(primary: true))
+                    .buttonStyle(PanelButton(primary: true)).pointerCursor()
                     .help(L("Salin ke clipboard"))
                 Button { controller.saveSelected(chooseFolder: NSEvent.modifierFlags.contains(.option)) } label: {
                     PanelLabel(isSaving ? L("Menyalin") : shot.hasSavedFile ? L("Tersimpan") : L("Simpan"), shot.hasSavedFile ? "checkmark" : "square.and.arrow.down")
                 }
                     .disabled(isSaving)
-                    .buttonStyle(PanelButton())
+                    .buttonStyle(PanelButton()).pointerCursor()
                     .help(shot.hasSavedFile ? L("Tampilkan di Finder. Tahan Option untuk menyimpan ke folder lain.") : L("Simpan ke folder. Tahan Option untuk memilih folder lain."))
                     .accessibilityHint(shot.hasSavedFile ? L("Tampilkan di Finder") : L("Simpan ke folder"))
                 Button { controller.editSelected() } label: { shot.kind == .video ? PanelLabel(L("Putar"), "play.fill") : PanelLabel("Edit", "pencil") }
-                    .buttonStyle(PanelButton())
+                    .buttonStyle(PanelButton()).pointerCursor()
                     .help(shot.kind == .video ? L("Putar rekaman") : L("Tambah anotasi atau sensor"))
                 if shot.kind != .video {
                     Button { controller.copyText() } label: { PanelLabel(state.isReadingText ? L("Membaca") : state.justCopiedText ? L("Tersalin") : L("Teks"), state.justCopiedText ? "checkmark" : "text.viewfinder") }
                         .disabled(state.isReadingText)
-                        .buttonStyle(PanelButton())
+                        .buttonStyle(PanelButton()).pointerCursor()
                         .help(L("Salin teks di dalam gambar"))
                 }
                 Button { controller.deleteSelected() } label: { Image(systemName: "trash") }
-                    .buttonStyle(PanelButton())
+                    .buttonStyle(PanelButton()).pointerCursor()
                     .help(L("Hapus"))
                     .accessibilityLabel(L("Hapus"))
             }
@@ -180,10 +189,10 @@ struct PanelView: View {
         HStack(spacing: 6) {
             Text(L("File sudah tersimpan. Hapus dari mana?")).font(.system(size: 12, weight: .medium)).lineLimit(2)
             Spacer(minLength: 4)
-            Button(L("Panel Saja")) { controller.confirmDelete(file: false) }.buttonStyle(PanelButton(primary: true))
-            Button(L("File ke Trash")) { controller.confirmDelete(file: true) }.buttonStyle(PanelButton())
+            Button(L("Panel Saja")) { controller.confirmDelete(file: false) }.buttonStyle(PanelButton(primary: true)).pointerCursor()
+            Button(L("File ke Trash")) { controller.confirmDelete(file: true) }.buttonStyle(PanelButton()).pointerCursor()
             Button { state.isConfirmingDelete = false } label: { Image(systemName: "xmark") }
-                .buttonStyle(PanelButton()).help(L("Batal")).accessibilityLabel(L("Batal"))
+                .buttonStyle(PanelButton()).pointerCursor().help(L("Batal")).accessibilityLabel(L("Batal"))
         }
     }
 }

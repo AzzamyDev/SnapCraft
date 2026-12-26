@@ -181,7 +181,7 @@ final class OverlayView: NSView {
         let p = point(event), origin = CGDisplayBounds(displayID).origin
         let blocked = overToolbar(p)
         overlay?.hover(display: displayID, global: blocked ? nil : CGPoint(x: p.x + origin.x, y: p.y + origin.y))
-        (blocked ? NSCursor.arrow : overlay?.state.mode == .area ? .crosshair : .pointingHand).set()
+        (blocked ? NSCursor.pointingHand : overlay?.state.mode == .area ? .crosshair : .pointingHand).set()
     }
 
     override func mouseMoved(with event: NSEvent) { hover(event) }

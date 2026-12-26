@@ -55,7 +55,7 @@ struct ScrollBar: View {
                 .background(fill, in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).pointerCursor()
         .disabled(isFinishing)
         .opacity(isFinishing ? 0.4 : 1)
         .help(title)

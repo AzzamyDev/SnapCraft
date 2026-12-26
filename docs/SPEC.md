@@ -49,6 +49,8 @@ nama harus orisinal, jangan meniru app lain.
      boleh ikut hilang.
    - Tetap ada saat pindah app, Space, atau fullscreen, dan pulih setelah
      app dibuka ulang.
+   - Tombol ✕ di samping Ciutkan menutup panel tanpa menghapus isinya; panel
+     muncul lagi saat ada hasil baru atau lewat menu Buka Panel Hasil.
    - Aksi: Salin, Simpan, Edit, Teks (OCR), Hapus. Untuk rekaman, ganti Edit
      dan Teks dengan Putar. Thumbnail bisa di-drag ke app lain.
    - Bersihkan mengosongkan panel sekaligus: file tersimpan tetap ada, yang

@@ -204,6 +204,8 @@ enum English {
         "Kosongkan panel. File yang sudah tersimpan tidak dihapus; yang belum disimpan masuk Trash.": "Empties the panel. Saved files are kept; unsaved captures go to the Trash.",
         "Kosongkan panel. File yang sudah tersimpan tidak dihapus": "Empties the panel. Saved files are kept",
         "Ciutkan": "Collapse",
+        "Tutup panel": "Close panel",
+        "Tutup panel. Hasil tidak dihapus; buka lagi lewat menu SnapCraft.": "Close the panel. Captures are kept; reopen it from the SnapCraft menu.",
         "%@, %@ kali %@, %@": "%@, %@ by %@, %@",
         "Durasi %@": "Length %@",
         "Tersalin": "Copied",

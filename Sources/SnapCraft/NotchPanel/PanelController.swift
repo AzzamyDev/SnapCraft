@@ -23,6 +23,8 @@ final class PanelController {
         }
     }
     private(set) var isDragging = false
+    /// Ditutup user: tetap tersembunyi sampai ada hasil baru atau dibuka dari menu.
+    private var isDismissed = false
     private var pending: Task<Void, Never>?
     private var copied: Task<Void, Never>?
     private var reading: Task<Void, Never>?
@@ -54,6 +56,7 @@ final class PanelController {
     /// Setelah capture: langsung terbuka, atau ringkas jika user memilih begitu.
     func present(_ id: UUID, on display: CGDirectDisplayID) {
         preview.close()
+        isDismissed = false
         displayID = display
         relayout()
         state.selected = id
@@ -80,12 +83,23 @@ final class PanelController {
     /// Dibuka dari menu: panel menerima keyboard sampai Esc.
     func openForKeyboard() {
         guard !store.shots.isEmpty, !isSuspended else { return }
+        isDismissed = false
         setOpen(true)
         panel.makeKey()
     }
 
+    /// Sembunyikan panel tanpa menghapus isinya.
+    func dismiss() {
+        pending?.cancel()
+        preview.close()
+        isDismissed = true
+        state.isOpen = false
+        state.isConfirmingDelete = false
+        panel.orderOut(nil)
+    }
+
     private func place(open: Bool) {
-        guard !store.shots.isEmpty, !isSuspended else { panel.orderOut(nil); return }
+        guard !store.shots.isEmpty, !isSuspended, !isDismissed else { panel.orderOut(nil); return }
         panel.setFrame(state.layout.frame(open: open), display: true)
         panel.orderFrontRegardless()
     }

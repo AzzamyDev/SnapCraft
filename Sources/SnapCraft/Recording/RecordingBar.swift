@@ -70,7 +70,7 @@ struct RecordingBar: View {
             .background(fill, in: RoundedRectangle(cornerRadius: layout.hasNotch ? 8 : 12))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).pointerCursor()
         .fixedSize()
         .help(title)
         .accessibilityLabel(title)
